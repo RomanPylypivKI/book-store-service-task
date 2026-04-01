@@ -24,13 +24,13 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public BookDTO getBookByName(String name) {
-        return mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found.")));
+        return mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name)));
     }
 
     @Override
     public BookDTO updateBookByName(String name, BookDTO book) {
 
-        Book existingBook = bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found."));
+        Book existingBook = bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name));
         existingBook.setName(book.getName());
         existingBook.setGenre(book.getGenre());
         existingBook.setAgeGroup(book.getAgeGroup());
@@ -47,7 +47,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public void deleteBookByName(String name) {
-        bookRepository.deleteByName(name).orElseThrow(() -> new NotFoundException("Book not found."));
+        bookRepository.deleteByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name));
     }
 
     @Override
