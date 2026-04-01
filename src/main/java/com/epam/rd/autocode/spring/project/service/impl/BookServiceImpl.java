@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.repo.BookRepository;
 import com.epam.rd.autocode.spring.project.service.BookService;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,13 +24,13 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public BookDTO getBookByName(String name) {
-        return mapToDTO(bookRepository.findByName(name));
+        return mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found.")));
     }
 
     @Override
     public BookDTO updateBookByName(String name, BookDTO book) {
 
-        Book existingBook = bookRepository.findByName(name);
+        Book existingBook = bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found."));
         existingBook.setName(book.getName());
         existingBook.setGenre(book.getGenre());
         existingBook.setAgeGroup(book.getAgeGroup());
@@ -45,7 +47,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public void deleteBookByName(String name) {
-        bookRepository.deleteByName(name);
+        bookRepository.deleteByName(name).orElseThrow(() -> new NotFoundException("Book not found."));
     }
 
     @Override
