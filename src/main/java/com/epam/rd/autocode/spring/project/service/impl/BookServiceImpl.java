@@ -1,5 +1,68 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
-public class BookServiceImpl{
-    //TODO Place your code here
+import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.model.Book;
+import com.epam.rd.autocode.spring.project.repo.BookRepository;
+import com.epam.rd.autocode.spring.project.service.BookService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BookServiceImpl implements BookService {
+
+    private final BookRepository bookRepository;
+
+    @Override
+    public List<BookDTO> getAllBooks() {
+        return bookRepository.findAll().stream().map(this::mapToDTO).toList();
+    }
+
+    @Override
+    public BookDTO getBookByName(String name) {
+        return mapToDTO(bookRepository.findByName(name));
+    }
+
+    @Override
+    public BookDTO updateBookByName(String name, BookDTO book) {
+
+        Book existingBook = bookRepository.findByName(name);
+        existingBook.setName(book.getName());
+        existingBook.setGenre(book.getGenre());
+        existingBook.setAgeGroup(book.getAgeGroup());
+        existingBook.setPrice(book.getPrice());
+        existingBook.setPublicationDate(book.getPublicationDate());
+        existingBook.setAuthor(book.getAuthor());
+        existingBook.setPages(book.getPages());
+        existingBook.setCharacteristics(book.getCharacteristics());
+        existingBook.setDescription(book.getDescription());
+        existingBook.setLanguage(book.getLanguage());
+
+        return mapToDTO(bookRepository.save(existingBook));
+    }
+
+    @Override
+    public void deleteBookByName(String name) {
+        bookRepository.deleteByName(name);
+    }
+
+    @Override
+    public BookDTO addBook(BookDTO book) {
+        return mapToDTO(bookRepository.save(mapToEntity(book)));
+    }
+
+    private BookDTO mapToDTO(Book book){
+        return new BookDTO(book.getName(), book.getGenre(), book.getAgeGroup(), book.getPrice(),
+                book.getPublicationDate(), book.getAuthor(), book.getPages(), book.getCharacteristics(),
+                book.getDescription(), book.getLanguage());
+    }
+
+    private Book mapToEntity(BookDTO book){
+        return new Book(null, book.getName(), book.getGenre(), book.getAgeGroup(), book.getPrice(),
+                book.getPublicationDate(), book.getAuthor(), book.getPages(), book.getCharacteristics(),
+                book.getDescription(), book.getLanguage());
+    }
 }
