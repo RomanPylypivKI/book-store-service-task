@@ -23,7 +23,7 @@ public class BookController {
 
     @GetMapping("/{book}")
     public ResponseEntity<BookDTO> getBookByName(@PathVariable String book){
-        return ResponseEntity.status(HttpStatus.FOUND).body(bookService.getBookByName(book));
+        return ResponseEntity.status(HttpStatus.OK).body(bookService.getBookByName(book));
     }
 
     @PutMapping("/{book}")
@@ -39,6 +39,6 @@ public class BookController {
 
     @PostMapping
     public ResponseEntity<BookDTO> addBook(@RequestBody BookDTO book){
-        return ResponseEntity.status(HttpStatus.OK).body(bookService.addBook(book));
+        return ResponseEntity.status(HttpStatus.CREATED).body(bookService.addBook(book));
     }
 }
