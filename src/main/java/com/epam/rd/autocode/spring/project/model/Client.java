@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "client")
+@Table(name = "CLIENTS")
 @Data
 @NoArgsConstructor
 public class Client extends User {
