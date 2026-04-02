@@ -31,12 +31,12 @@ public class ClientController {
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getClientByEmail(email));
     }
 
-    @PutMapping("/update/{email}")
+    @PutMapping("/{email}")
     public ResponseEntity<ClientDTO> updateClientByEmail(@PathVariable String email, @RequestBody ClientDTO client){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.updateClientByEmail(email, client));
     }
 
-    @DeleteMapping("/delete/{email}")
+    @DeleteMapping("/{email}")
     public ResponseEntity<Void> deleteClientByEmail(@PathVariable String email){
         clientService.deleteClientByEmail(email);
         return ResponseEntity.noContent().build();
