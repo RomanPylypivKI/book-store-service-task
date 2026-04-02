@@ -60,7 +60,8 @@ public class OrderServiceImpl implements OrderService {
         order.setBookItems(dto.getBookItems().stream().map(bookItemDTO -> {
             BookItem item = new BookItem();
             item.setBook(bookRepository.findByName(bookItemDTO.getBookName()).orElseThrow(() -> new NotFoundException("Book not found.")));
-            item.setQuantity(item.getQuantity());
+            item.setQuantity(bookItemDTO.getQuantity());
+            item.setOrder(order);
             return item;
         }).toList());
         return order;
