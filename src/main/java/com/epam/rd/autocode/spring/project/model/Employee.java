@@ -15,6 +15,7 @@ import java.time.LocalDate;
 public class Employee extends User{
 
     private String phone;
+    @Column(name = "BIRTH_DATE")
     private LocalDate birthDate;
 
     public Employee(Long id, String email, String password, String name, String phone, LocalDate birthDate){
