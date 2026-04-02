@@ -27,8 +27,7 @@ public class Order {
     private Employee employee;
     private LocalDateTime orderDate;
     private BigDecimal price;
-    @OneToMany
-    @JoinColumn(name = "book_id")
+    @OneToMany (mappedBy = "order", cascade = CascadeType.ALL)
     private List<BookItem> bookItems;
 
 }
