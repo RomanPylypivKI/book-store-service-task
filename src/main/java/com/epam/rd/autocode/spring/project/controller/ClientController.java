@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.service.ClientService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +22,8 @@ public class ClientController {
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getAllClients());
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<ClientDTO> addClient(@RequestBody ClientDTO client){
+    @PostMapping
+    public ResponseEntity<ClientDTO> addClient(@Valid @RequestBody ClientDTO client){
         return ResponseEntity.status(HttpStatus.CREATED).body(clientService.addClient(client)) ;
     }
 
@@ -32,7 +33,7 @@ public class ClientController {
     }
 
     @PutMapping("/{email}")
-    public ResponseEntity<ClientDTO> updateClientByEmail(@PathVariable String email, @RequestBody ClientDTO client){
+    public ResponseEntity<ClientDTO> updateClientByEmail(@PathVariable String email,@Valid @RequestBody ClientDTO client){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.updateClientByEmail(email, client));
     }
 
