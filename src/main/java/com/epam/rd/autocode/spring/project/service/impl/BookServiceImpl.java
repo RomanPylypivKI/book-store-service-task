@@ -5,6 +5,7 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.repo.BookRepository;
 import com.epam.rd.autocode.spring.project.service.BookService;
+import com.epam.rd.autocode.spring.project.service.mappers.BookMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,16 @@ import java.util.List;
 public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
+    private final BookMapper mapper;
 
     @Override
     public List<BookDTO> getAllBooks() {
-        return bookRepository.findAll().stream().map(this::mapToDTO).toList();
+        return bookRepository.findAll().stream().map(mapper::mapToDTO).toList();
     }
 
     @Override
     public BookDTO getBookByName(String name) {
-        return mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name)));
+        return mapper.mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name)));
     }
 
     @Override
@@ -44,7 +46,7 @@ public class BookServiceImpl implements BookService {
         existingBook.setDescription(book.getDescription());
         existingBook.setLanguage(book.getLanguage());
 
-        return mapToDTO(bookRepository.save(existingBook));
+        return mapper.mapToDTO(bookRepository.save(existingBook));
     }
 
     @Override
@@ -55,18 +57,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public BookDTO addBook(BookDTO book) {
-        return mapToDTO(bookRepository.save(mapToEntity(book)));
+        return mapper.mapToDTO(bookRepository.save(mapper.mapToEntity(book)));
     }
 
-    private BookDTO mapToDTO(Book book){
-        return new BookDTO(book.getName(), book.getGenre(), book.getAgeGroup(), book.getPrice(),
-                book.getPublicationDate(), book.getAuthor(), book.getPages(), book.getCharacteristics(),
-                book.getDescription(), book.getLanguage());
-    }
-
-    private Book mapToEntity(BookDTO book){
-        return new Book(null, book.getName(), book.getGenre(), book.getAgeGroup(), book.getPrice(),
-                book.getPublicationDate(), book.getAuthor(), book.getPages(), book.getCharacteristics(),
-                book.getDescription(), book.getLanguage());
-    }
 }
