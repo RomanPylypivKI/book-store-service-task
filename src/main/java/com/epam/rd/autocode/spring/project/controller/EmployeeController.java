@@ -39,7 +39,7 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeDTO> addEmployee(@RequestBody EmployeeDTO employee){
+    public ResponseEntity<EmployeeDTO> addEmployee(@Valid @RequestBody EmployeeDTO employee){
         return ResponseEntity.status(HttpStatus.CREATED).body(employeeService.addEmployee(employee));
     }
 
