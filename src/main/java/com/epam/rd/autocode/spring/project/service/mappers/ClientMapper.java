@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface ClientMapper {
 
-    ClientDTO mapToDTo(Client client);
+    ClientDTO mapToDTO(Client client);
     Client mapToEntity(ClientDTO clientDTO);
 
 }
