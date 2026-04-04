@@ -54,6 +54,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public EmployeeDTO addEmployee(EmployeeDTO employee) {
 
         Optional<Employee> optionalEmployee = employeeRepository.findByEmail(employee.getEmail());
