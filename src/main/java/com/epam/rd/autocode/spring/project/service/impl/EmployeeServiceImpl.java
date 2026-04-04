@@ -6,6 +6,7 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Employee;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
 import com.epam.rd.autocode.spring.project.service.EmployeeService;
+import com.epam.rd.autocode.spring.project.service.mappers.EmployeeMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,16 @@ import java.util.Optional;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final EmployeeMapper mapper;
 
     @Override
     public List<EmployeeDTO> getAllEmployees() {
-        return employeeRepository.findAll().stream().map(this::mapToDTO).toList();
+        return employeeRepository.findAll().stream().map(mapper::mapToDTO).toList();
     }
 
     @Override
     public EmployeeDTO getEmployeeByEmail(String email) {
-        return mapToDTO(employeeRepository.findByEmail(email).orElseThrow(
+        return mapper.mapToDTO(employeeRepository.findByEmail(email).orElseThrow(
                 () -> new NotFoundException("No employee with this email address was found: " + email)));
     }
 
@@ -41,7 +43,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setPhone(employee.getPhone());
         existingEmployee.setBirthDate(employee.getBirthDate());
 
-        return mapToDTO(employeeRepository.save(existingEmployee));
+        return mapper.mapToDTO(employeeRepository.save(existingEmployee));
     }
 
     @Override
@@ -59,17 +61,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new AlreadyExistException("An employee with this email already exists: " + employee.getEmail());
         }
 
-        return mapToDTO(employeeRepository.save(mapToEntity(employee)));
-    }
-
-    private EmployeeDTO mapToDTO(Employee employee){
-        return new EmployeeDTO(employee.getEmail(), employee.getPassword(), employee.getName(),
-                employee.getPhone(), employee.getBirthDate());
-    }
-
-    private Employee mapToEntity(EmployeeDTO employee){
-        return new Employee(null, employee.getEmail(), employee.getPassword(), employee.getName(),
-                employee.getPhone(), employee.getBirthDate());
+        return mapper.mapToDTO(employeeRepository.save(mapper.mapToEntity(employee)));
     }
 
 }
