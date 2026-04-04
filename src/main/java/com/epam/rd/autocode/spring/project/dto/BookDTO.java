@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.dto;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,19 +20,19 @@ public class BookDTO{
     private String name;
     @NotBlank
     private String genre;
-    @NotBlank
+    @NotNull
     private AgeGroup ageGroup;
-    @NotBlank
+    @NotNull
     private BigDecimal price;
-    @NotBlank
+    @NotNull
     @Past
     private LocalDate publicationDate;
     @NotBlank
     private String author;
-    @NotBlank
+    @NotNull
     private Integer pages;
     private String characteristics;
     private String description;
-    @NotBlank
+    @NotNull
     private Language language;
 }
