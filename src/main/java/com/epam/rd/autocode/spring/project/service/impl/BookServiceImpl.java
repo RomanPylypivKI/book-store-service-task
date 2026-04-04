@@ -56,6 +56,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional
     public BookDTO addBook(BookDTO book) {
         return mapper.mapToDTO(bookRepository.save(mapper.mapToEntity(book)));
     }
