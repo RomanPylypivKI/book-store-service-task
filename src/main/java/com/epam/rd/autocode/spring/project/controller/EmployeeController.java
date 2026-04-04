@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.EmployeeDTO;
 import com.epam.rd.autocode.spring.project.service.EmployeeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class EmployeeController {
     }
 
     @PutMapping("/{email}")
-    public ResponseEntity<EmployeeDTO> updateByEmail(@PathVariable String email, @RequestBody EmployeeDTO employee){
+    public ResponseEntity<EmployeeDTO> updateByEmail(@PathVariable String email, @Valid @RequestBody EmployeeDTO employee){
         return ResponseEntity.status(HttpStatus.OK).body(employeeService.updateEmployeeByEmail(email, employee));
     }
 
