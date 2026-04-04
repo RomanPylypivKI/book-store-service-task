@@ -6,6 +6,7 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Client;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.service.ClientService;
+import com.epam.rd.autocode.spring.project.service.mappers.ClientMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,15 +19,16 @@ import java.util.Optional;
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
+    private final ClientMapper mapper;
 
     @Override
     public List<ClientDTO> getAllClients() {
-        return clientRepository.findAll().stream().map(this::mapToDTO).toList();
+        return clientRepository.findAll().stream().map(mapper::mapToDTO).toList();
     }
 
     @Override
     public ClientDTO getClientByEmail(String email) {
-        return mapToDTO(clientRepository.findByEmail(email)
+        return mapper.mapToDTO(clientRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("No client with this email address found:" + email)));
     }
 
@@ -40,7 +42,7 @@ public class ClientServiceImpl implements ClientService {
         existingClient.setName(client.getName());
         existingClient.setBalance(client.getBalance());
 
-        return mapToDTO(clientRepository.save(existingClient));
+        return mapper.mapToDTO(clientRepository.save(existingClient));
     }
 
     @Override
@@ -56,15 +58,7 @@ public class ClientServiceImpl implements ClientService {
         if(clientOptional.isPresent()){
             throw new AlreadyExistException("A customer with this email address already exists: " + client.getEmail());
         }
-        return mapToDTO(clientRepository.save(mapToEntity(client)));
-    }
-
-    private ClientDTO mapToDTO(Client client){
-        return new ClientDTO(client.getEmail(), client.getPassword(), client.getName(), client.getBalance());
-    }
-
-    private Client mapToEntity(ClientDTO client){
-        return new Client(null, client.getEmail(), client.getPassword(), client.getName(), client.getBalance());
+        return mapper.mapToDTO(clientRepository.save(mapper.mapToEntity(client)));
     }
 
 }
