@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
 import com.epam.rd.autocode.spring.project.service.BookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class BookController {
     }
 
     @PutMapping("/{book}")
-    public ResponseEntity<BookDTO> updateBookByName(@PathVariable String book, @RequestBody BookDTO bookDTO){
+    public ResponseEntity<BookDTO> updateBookByName(@PathVariable String book, @Valid @RequestBody BookDTO bookDTO){
         return ResponseEntity.status(HttpStatus.OK).body(bookService.updateBookByName(book, bookDTO));
     }
 
@@ -38,7 +39,7 @@ public class BookController {
     }
 
     @PostMapping
-    public ResponseEntity<BookDTO> addBook(@RequestBody BookDTO book){
+    public ResponseEntity<BookDTO> addBook(@Valid @RequestBody BookDTO book){
         return ResponseEntity.status(HttpStatus.CREATED).body(bookService.addBook(book));
     }
 }
