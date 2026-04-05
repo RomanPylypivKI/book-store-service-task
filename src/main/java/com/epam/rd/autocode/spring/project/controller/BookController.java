@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BookController {
 
-    public final BookService bookService;
+    private final BookService bookService;
 
     @GetMapping
     public ResponseEntity<List<BookDTO>> getAllBook(){
