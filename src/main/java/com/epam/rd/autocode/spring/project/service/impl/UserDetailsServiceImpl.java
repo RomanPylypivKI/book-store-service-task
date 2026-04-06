@@ -2,7 +2,6 @@ package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.model.Client;
 import com.epam.rd.autocode.spring.project.model.Employee;
-import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,14 +21,14 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final ClientRepository clientRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) {
 
         Optional<Employee> employeeOptional = employeeRepository.findByEmail(email);
         if(employeeOptional.isPresent()){
             Employee employee = employeeOptional.get();
             return User.withUsername(employee.getEmail())
                     .password(employee.getPassword())
-                    .roles(Role.EMPLOYEE.name())
+                    .authorities(employee.getRole().getAuthorities())
                     .build();
         }
 
@@ -38,7 +37,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             Client client = clientOptional.get();
             return User.withUsername(client.getEmail())
                     .password(client.getPassword())
-                    .roles(Role.CLIENT.name())
+                    .authorities(client.getRole().getAuthorities())
                     .build();
         }
 
