@@ -1,9 +1,7 @@
 package com.epam.rd.autocode.spring.project.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import com.epam.rd.autocode.spring.project.model.enums.Role;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,6 +20,8 @@ public class ClientDTO{
     private String password;
     @NotBlank
     private String name;
-    @Positive
+    @PositiveOrZero
     private BigDecimal balance;
+    @NotNull
+    private Role role;
 }
