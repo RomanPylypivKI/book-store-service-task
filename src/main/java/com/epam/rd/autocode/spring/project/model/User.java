@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
 @Inheritance(strategy = InheritanceType.JOINED)
 @Data
 @NoArgsConstructor
