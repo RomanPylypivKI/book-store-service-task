@@ -1,9 +1,7 @@
 package com.epam.rd.autocode.spring.project.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Size;
+import com.epam.rd.autocode.spring.project.model.enums.Role;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,4 +24,6 @@ public class EmployeeDTO{
     private String phone;
     @Past
     private LocalDate birthDate;
+    @NotNull
+    private Role role;
 }
