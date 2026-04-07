@@ -30,8 +30,8 @@ public class OrderController {
         boolean isClient = userDetails.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_CLIENT"));
         if(isClient) return ResponseEntity.ok(orderService.getOrdersByClient(userDetails.getUsername()));
-        if(clientEmail != null) ResponseEntity.ok(orderService.getOrdersByClient(clientEmail));
-        if(employeeEmail != null) ResponseEntity.ok(orderService.getOrdersByEmployee(employeeEmail));
+        if(clientEmail != null) return ResponseEntity.ok(orderService.getOrdersByClient(clientEmail));
+        if(employeeEmail != null) return ResponseEntity.ok(orderService.getOrdersByEmployee(employeeEmail));
         return ResponseEntity.ok(orderService.getAllOrders());
     }
 
