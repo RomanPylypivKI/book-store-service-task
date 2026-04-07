@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class ClientController {
 
     private final ClientService clientService;
 
+    @PreAuthorize("")
     @GetMapping
     public ResponseEntity<List<ClientDTO>> getAllClient(){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getAllClients());
