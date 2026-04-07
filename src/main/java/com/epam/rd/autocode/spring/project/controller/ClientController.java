@@ -18,27 +18,31 @@ public class ClientController {
 
     private final ClientService clientService;
 
-    @PreAuthorize("")
+    @PreAuthorize("hasAuthority('client:read')")
     @GetMapping
     public ResponseEntity<List<ClientDTO>> getAllClient(){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getAllClients());
     }
 
+    @PreAuthorize("hasAuthority('client:write')")
     @PostMapping
     public ResponseEntity<ClientDTO> addClient(@Valid @RequestBody ClientDTO client){
         return ResponseEntity.status(HttpStatus.CREATED).body(clientService.addClient(client)) ;
     }
 
+    @PreAuthorize("hasAuthority('client:read')")
     @GetMapping("/{email}")
     public ResponseEntity<ClientDTO> getClientByEmail(@PathVariable String email){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.getClientByEmail(email));
     }
 
+    @PreAuthorize("hasAuthority('client:update')")
     @PutMapping("/{email}")
     public ResponseEntity<ClientDTO> updateClientByEmail(@PathVariable String email,@Valid @RequestBody ClientDTO client){
         return ResponseEntity.status(HttpStatus.OK).body(clientService.updateClientByEmail(email, client));
     }
 
+    @PreAuthorize("hasAuthority('client:delete')")
     @DeleteMapping("/{email}")
     public ResponseEntity<Void> deleteClientByEmail(@PathVariable String email){
         clientService.deleteClientByEmail(email);
