@@ -43,9 +43,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderDTO addOrder(OrderDTO orderDTO) {
+    public OrderDTO addOrder(OrderDTO orderDTO, String clientEmail) {
         Order order = mapper.mapToEntity(orderDTO);
-        order.setClient(clientRepository.findByEmail(orderDTO.getClientEmail())
+        order.setClient(clientRepository.findByEmail(clientEmail)
                 .orElseThrow(() -> new NotFoundException("Client not found.")));
         order.setEmployee(employeeRepository.findByEmail(orderDTO.getEmployeeEmail())
                 .orElseThrow(() -> new NotFoundException("Employee not found.")));
@@ -59,5 +59,10 @@ public class OrderServiceImpl implements OrderService {
         }
 
         return mapper.mapToDTO(orderRepository.save(order));
+    }
+
+    @Override
+    public List<OrderDTO> getAllOrders(){
+        return orderRepository.findAll().stream().map(mapper::mapToDTO).toList();
     }
 }

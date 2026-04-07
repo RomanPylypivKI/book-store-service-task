@@ -10,5 +10,6 @@ public interface OrderService {
 
     List<OrderDTO> getOrdersByEmployee(String employeeEmail);
 
-    OrderDTO addOrder(OrderDTO order);
+    OrderDTO addOrder(OrderDTO order, String clientEmail);
+    List<OrderDTO> getAllOrders();
 }
