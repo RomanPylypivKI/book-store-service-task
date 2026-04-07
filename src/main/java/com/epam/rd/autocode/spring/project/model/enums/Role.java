@@ -12,7 +12,7 @@ public enum Role {
             Permission.EMPLOYEE_READ, Permission.EMPLOYEE_WRITE, Permission.EMPLOYEE_UPDATE, Permission.EMPLOYEE_DELETE,
             Permission.ORDER_READ, Permission.ORDER_WRITE, Permission.ORDER_UPDATE, Permission.ORDER_DELETE)),
     EMPLOYEE(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.CLIENT_READ, Permission.ORDER_UPDATE,
-            Permission.ORDER_DELETE)),
+            Permission.ORDER_DELETE, Permission.ORDER_WRITE)),
     CLIENT(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.ORDER_WRITE, Permission.EMPLOYEE_READ));
 
     private final Set<Permission> permissions;
