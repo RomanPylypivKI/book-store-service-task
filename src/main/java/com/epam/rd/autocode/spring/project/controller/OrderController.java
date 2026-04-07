@@ -31,6 +31,7 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.OK).body(orderService.getOrdersByEmployee(email));
     }
 
+    @PreAuthorize("hasAuthority('order:write')")
     @PostMapping
     public ResponseEntity<OrderDTO> addOrder(@Valid @RequestBody OrderDTO order){
         return ResponseEntity.status(HttpStatus.CREATED).body(orderService.addOrder(order));
