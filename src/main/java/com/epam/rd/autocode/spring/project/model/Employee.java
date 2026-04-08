@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
@@ -19,7 +20,7 @@ public class Employee extends User{
     @Column(name = "BIRTH_DATE")
     private LocalDate birthDate;
 
-    public Employee(Long id, String email, String password, String name, String phone, LocalDate birthDate, Role role){
+    public Employee(UUID id, String email, String password, String name, String phone, LocalDate birthDate, Role role){
         super(id, email, password, name, role);
         this.phone = phone;
         this.birthDate = birthDate;

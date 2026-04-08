@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
@@ -17,7 +18,7 @@ public class Client extends User {
 
     private BigDecimal balance;
 
-    public Client(Long id, String email, String password, String name, BigDecimal balance, Role role){
+    public Client(UUID id, String email, String password, String name, BigDecimal balance, Role role){
         super(id, email, password, name, role);
         this.balance = balance;
     }
