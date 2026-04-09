@@ -11,22 +11,26 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrderDTO{
+
+    private UUID id;
+
     @Email
     @NotBlank
-    private String clientEmail;
-    @Email
-    @NotBlank
-    private String employeeEmail;
+    private String userEmail;
+
     @Past
     @NotNull
     private LocalDateTime orderDate;
+
     @NotNull
     private BigDecimal price;
+
     @NotNull
     private List<BookItemDTO> bookItems;
 }
