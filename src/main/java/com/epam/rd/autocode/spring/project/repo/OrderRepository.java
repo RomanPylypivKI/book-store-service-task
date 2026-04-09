@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<Order, UUID> {
 
-    Optional<List<Order>> findByClientEmail(String email);
-    Optional<List<Order>> findByEmployeeEmail(String email);
+    Optional<List<Order>> findByUserEmail(String email);
+
 
 }
