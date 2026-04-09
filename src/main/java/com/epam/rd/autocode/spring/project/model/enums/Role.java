@@ -8,12 +8,11 @@ import java.util.Set;
 
 public enum Role {
     ADMIN(Set.of(Permission.BOOK_UPDATE, Permission.BOOK_WRITE, Permission.BOOK_READ, Permission.BOOK_DELETE,
-            Permission.CLIENT_READ, Permission.CLIENT_WRITE, Permission.CLIENT_UPDATE, Permission.CLIENT_DELETE,
-            Permission.EMPLOYEE_READ, Permission.EMPLOYEE_WRITE, Permission.EMPLOYEE_UPDATE, Permission.EMPLOYEE_DELETE,
+            Permission.USER_READ, Permission.USER_WRITE, Permission.USER_UPDATE, Permission.USER_DELETE,
             Permission.ORDER_READ, Permission.ORDER_WRITE, Permission.ORDER_UPDATE, Permission.ORDER_DELETE)),
-    EMPLOYEE(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.CLIENT_READ, Permission.ORDER_UPDATE,
+    EMPLOYEE(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.USER_READ, Permission.ORDER_UPDATE,
             Permission.ORDER_DELETE, Permission.ORDER_WRITE)),
-    CLIENT(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.ORDER_WRITE, Permission.EMPLOYEE_READ));
+    CLIENT(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.ORDER_WRITE));
 
     private final Set<Permission> permissions;
 
