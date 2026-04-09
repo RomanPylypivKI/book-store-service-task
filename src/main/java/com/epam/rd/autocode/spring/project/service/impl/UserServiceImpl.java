@@ -23,7 +23,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper mapper;
 
     @Override
-    public List<UserDTO> getAllUser() {
+    public List<UserDTO> getAllUsers() {
         return userRepository.findAll().stream().map(mapper::mapToDTO).toList();
     }
 

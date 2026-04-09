@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public interface UserService {
 
-    List<UserDTO> getAllUser();
+    List<UserDTO> getAllUsers();
     UserDTO getById(UUID id);
     UserDTO getByEmail(String email);
     List<UserDTO> getByName(String name);
