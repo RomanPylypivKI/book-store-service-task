@@ -45,6 +45,7 @@ public class OrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(orderService.addOrder(orderDTO, clientEmail));
     }
 
+    @PreAuthorize("hasAuthority('order:delete')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable UUID id){
         orderService.deleteOrder(id);
