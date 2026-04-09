@@ -21,11 +21,8 @@ public class Order {
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "client_id")
-    private Client client;
-    @ManyToOne
-    @JoinColumn(name = "employee_id")
-    private Employee employee;
+    @JoinColumn(name = "User_id")
+    private User user;
     private LocalDateTime orderDate;
     private BigDecimal price;
     @OneToMany (mappedBy = "order", cascade = CascadeType.ALL)
