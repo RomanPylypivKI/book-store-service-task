@@ -6,10 +6,10 @@ import java.util.*;
 
 public interface OrderService {
 
-    List<OrderDTO> getOrdersByClient(String clientEmail);
+    List<OrderDTO> getOrdersByUser(String email);
 
-    List<OrderDTO> getOrdersByEmployee(String employeeEmail);
-
-    OrderDTO addOrder(OrderDTO order, String clientEmail);
+    OrderDTO addOrder(OrderDTO order, String email);
     List<OrderDTO> getAllOrders();
+
+    void deleteOrder(UUID id);
 }
