@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.UserDTO;
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -38,18 +40,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDTO getByName(String name) {
-        return mapper.mapToDTO(userRepository.findByName(name)
-                .orElseThrow(() -> new NotFoundException("User not found.")));
+    public List<UserDTO> getByName(String name) {
+        return userRepository.findByName(name).stream().map(mapper::mapToDTO).toList();
     }
 
     @Override
     public UserDTO updateById(UUID id, UserDTO userDTO) {
-
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found."));
-        if(!userDTO.getEmail().isBlank()) return null;
-
+        user.setEmail(userDTO.getEmail());
+        user.setPassword(userDTO.getPassword());
+        user.setPhone(userDTO.getPhone());
+        user.setName(user.getName());
+        user.setBirthDate(userDTO.getBirthDate());
         return null;
     }
 
@@ -61,6 +64,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO addUser(UserDTO userDTO) {
-        return null;
+        Optional<User> user = userRepository.findByEmail(userDTO.getEmail());
+        if(user.isPresent()){
+            throw new AlreadyExistException("A customer with this email address already exists: " + userDTO.getEmail());
+        }
+        return mapper.mapToDTO(userRepository.save(mapper.mapToEntity(userDTO)));
     }
 }
