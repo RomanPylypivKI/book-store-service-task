@@ -11,6 +11,7 @@ public class LoginDTO {
     @NotBlank
     @Email
     private String email;
+
     @NotBlank
     @Size(min = 5)
     private String password;
