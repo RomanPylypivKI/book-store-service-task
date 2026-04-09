@@ -10,7 +10,7 @@ public interface UserService {
     List<UserDTO> getAllUser();
     UserDTO getById(UUID id);
     UserDTO getByEmail(String email);
-    UserDTO getByName(String name);
+    List<UserDTO> getByName(String name);
     UserDTO updateById(UUID id, UserDTO userDTO);
     void deleteById(UUID id);
     UserDTO addUser(UserDTO userDTO);
