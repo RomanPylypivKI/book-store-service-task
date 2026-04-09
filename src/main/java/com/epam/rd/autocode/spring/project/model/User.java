@@ -8,14 +8,16 @@ import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.UUID;
 
-@Inheritance(strategy = InheritanceType.JOINED)
+@Entity
+@Table(name = "users")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@MappedSuperclass
 public class User implements UserDetails {
 
     @Id
@@ -24,7 +26,11 @@ public class User implements UserDetails {
 
     private String email;
     private String password;
+    private String phone;
     private String name;
+    private LocalDate birthDate;
+    private BigDecimal balance;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 
