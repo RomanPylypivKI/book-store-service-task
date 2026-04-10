@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -27,14 +28,21 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public BookDTO getBookByName(String name) {
-        return mapper.mapToDTO(bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name)));
+    public BookDTO getBookById(UUID id){
+        return mapper.mapToDTO((bookRepository.findById(id))
+                .orElseThrow(() -> new NotFoundException("Book not found.")));
     }
 
     @Override
-    public BookDTO updateBookByName(String name, BookDTO book) {
+    public List<BookDTO> getBookByName(String name) {
+        return bookRepository.findAll().stream().map(mapper::mapToDTO).toList();
+    }
 
-        Book existingBook = bookRepository.findByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name));
+    @Override
+    public BookDTO updateBookById(UUID id, BookDTO book) {
+
+        Book existingBook = bookRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Book not found"));
         existingBook.setName(book.getName());
         existingBook.setGenre(book.getGenre());
         existingBook.setAgeGroup(book.getAgeGroup());
