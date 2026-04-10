@@ -37,7 +37,7 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new NotFoundException("User not found.")));
         if (order.getBookItems() != null) {
             order.getBookItems().forEach(item -> {
-                Book book = bookRepository.findByName(item.getBook().getName())
+                Book book = bookRepository.findById(item.getBook().getId())
                         .orElseThrow(() -> new NotFoundException("Book not found: " + item.getBook().getName()));
                 item.setBook(book);
                 item.setOrder(order);
