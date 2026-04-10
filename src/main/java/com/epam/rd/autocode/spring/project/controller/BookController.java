@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/books")
@@ -20,20 +21,21 @@ public class BookController {
 
     @PreAuthorize("hasAuthority('book:read')")
     @GetMapping
-    public ResponseEntity<List<BookDTO>> getAllBook(){
-        return ResponseEntity.status(HttpStatus.OK).body(bookService.getAllBooks());
-    }
-
-    @PreAuthorize("hasAuthority('book:read')")
-    @GetMapping("/{book}")
-    public ResponseEntity<BookDTO> getBookByName(@PathVariable String book){
-        return ResponseEntity.status(HttpStatus.OK).body(bookService.getBookByName(book));
+    public ResponseEntity<List<BookDTO>> getBook(
+            @RequestParam(required = false) UUID id,
+            @RequestParam(required = false) String title
+    ){
+        if (id != null) return ResponseEntity.ok(List.of(bookService.getBookById(id)));
+        if (title != null) return ResponseEntity.ok(bookService.getBookByName(title));
+        return ResponseEntity.ok(bookService.getAllBooks());
     }
 
     @PreAuthorize("hasAuthority('book:update')")
-    @PutMapping("/{book}")
-    public ResponseEntity<BookDTO> updateBookByName(@PathVariable String book, @Valid @RequestBody BookDTO bookDTO){
-        return ResponseEntity.status(HttpStatus.OK).body(bookService.updateBookByName(book, bookDTO));
+    @PutMapping
+    public ResponseEntity<BookDTO> updateBookById(
+            @RequestParam(required = false) UUID id,
+            @Valid @RequestBody BookDTO bookDTO){
+        return ResponseEntity.status(HttpStatus.OK).body(bookService.updateBookById(id, bookDTO));
     }
 
     @PreAuthorize("hasAuthority('book:delete')")
