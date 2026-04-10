@@ -8,6 +8,7 @@ import com.epam.rd.autocode.spring.project.repo.UserRepository;
 import lombok.RequiredArgsConstructor;;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -42,6 +43,11 @@ public class RefreshTokenService {
 
     public Optional<RefreshToken> findByToken(String token){
         return refreshTokenRepository.findByToken(token);
+    }
+
+    @Transactional
+    public void deleteByToken(String token){
+        refreshTokenRepository.findByToken(token).ifPresent(refreshTokenRepository::delete);
     }
 
 }
