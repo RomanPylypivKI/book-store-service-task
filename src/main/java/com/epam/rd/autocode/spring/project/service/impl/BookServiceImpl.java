@@ -35,7 +35,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public List<BookDTO> getBookByName(String name) {
-        return bookRepository.findAll().stream().map(mapper::mapToDTO).toList();
+        return bookRepository.findByName(name).stream().map(mapper::mapToDTO).toList();
     }
 
     @Override
