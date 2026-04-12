@@ -5,6 +5,7 @@ import com.epam.rd.autocode.spring.project.model.RefreshToken;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.repo.RefreshTokenRepository;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Getter
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;

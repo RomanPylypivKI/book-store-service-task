@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -16,24 +17,23 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(AlreadyExistException.class)
-    public ResponseEntity<String> handleAlreadyExistException(AlreadyExistException exception){
+    public String handleAlreadyExistException(AlreadyExistException exception, Model model){
         log.warn("Duplicate request: {}", exception.getMessage());
-        return new ResponseEntity<>(exception.getMessage(), HttpStatus.CONFLICT);
+        model.addAttribute("errorMessageKey", exception.getMessage());
+        return "error";
     }
 
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<String> handleNotFoundException(NotFoundException exception){
+    public String handleNotFoundException(NotFoundException exception, Model model){
         log.warn("Not found: {}", exception.getMessage());
-        return new ResponseEntity<>(exception.getMessage(), HttpStatus.NOT_FOUND);
+        model.addAttribute("errorMessageKey", exception.getMessage());
+        return "error";
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<Map<String, String>> handleValidationException(MethodArgumentNotValidException exception){
-        Map<String, String> errors = new HashMap<>();
-        log.warn("No valid: {}", exception.getMessage());
-        exception.getBindingResult().getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
-        return ResponseEntity.badRequest().body(errors);
+    @ExceptionHandler(Exception.class)
+    public String handleGlobalException(Exception exception, Model model){
+        model.addAttribute("rawErrorMessage", exception.getMessage());
+        return "error";
     }
 
 }

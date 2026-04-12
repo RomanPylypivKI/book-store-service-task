@@ -8,11 +8,11 @@ import lombok.Data;
 @Data
 public class LoginDTO {
 
-    @NotBlank
+    @NotBlank(message = "error.email.required")
     @Email
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "error.password.required")
     @Size(min = 5)
     private String password;
 
