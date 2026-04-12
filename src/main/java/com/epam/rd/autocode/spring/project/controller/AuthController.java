@@ -1,9 +1,7 @@
 package com.epam.rd.autocode.spring.project.controller;
 
-import com.epam.rd.autocode.spring.project.dto.auth.JwtResponseDTO;
 import com.epam.rd.autocode.spring.project.dto.auth.LoginDTO;
 import com.epam.rd.autocode.spring.project.dto.auth.SignUpDTO;
-import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.RefreshToken;
 import com.epam.rd.autocode.spring.project.model.User;
@@ -16,14 +14,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
-@RequestMapping("/api/auth")
+@Controller
+@RequestMapping("/auth")
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {
@@ -34,31 +34,52 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
 
-    @PostMapping("/login")
-    public ResponseEntity<JwtResponseDTO> login(@Valid @RequestBody LoginDTO request, HttpServletResponse response){
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
-                )
-        );
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new NotFoundException("User not found."));
-        return getJwtResponseDTOResponseEntity(response, user);
+    @GetMapping("/login")
+    public String showLoginForm(Model model){
+        model.addAttribute("loginDTO", new LoginDTO());
+        return "login";
     }
 
-    private ResponseEntity<JwtResponseDTO> getJwtResponseDTOResponseEntity(HttpServletResponse response, User user) {
-        String jwtToken = jwtService.generateToken(user);
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
-        response.addHeader("Authorization", "Bearer " + jwtToken);
-        response.addCookie(new Cookie("refresh_jwt", refreshToken.getToken()));
-        return ResponseEntity.ok(new JwtResponseDTO(jwtToken, refreshToken.getToken()));
+    @PostMapping("/login")
+    public String login(
+            @Valid @ModelAttribute("loginDTO") LoginDTO request,
+            HttpServletResponse response,
+            Model model){
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getEmail(),
+                            request.getPassword()
+                    )
+            );
+            User user = userRepository.findByEmail(request.getEmail())
+                    .orElseThrow(() -> new NotFoundException("error.user.notfound"));
+            setAuthCookies(response, user);
+            return "redirect:/books";
+        } catch (Exception e) {
+            model.addAttribute("error", "error.bad.credentials");
+            return "login";
+        }
+    }
+
+    @GetMapping("/signup")
+    public String showSignUpForm(Model model){
+        model.addAttribute("singUpDTO", new SignUpDTO());
+        return "singup";
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<JwtResponseDTO> register(@Valid @RequestBody SignUpDTO request, HttpServletResponse response){
-        if(userRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new AlreadyExistException("The email address is already taken.");
+    public String register(
+            @Valid @ModelAttribute("signUpDTO") SignUpDTO request,
+            BindingResult bindingResult,
+            HttpServletResponse response,
+            Model model){
+        if (bindingResult.hasErrors()){
+            return "signup";
+        }
+        if (userRepository.findByEmail(request.getEmail()).isPresent()){
+            model.addAttribute("error", "error.email.taken");
+            return "signup";
         }
         User newUser = new User();
         newUser.setEmail(request.getEmail());
@@ -68,35 +89,43 @@ public class AuthController {
         newUser.setBirthDate(request.getBirthDate());
         newUser.setRole(Role.CLIENT);
         userRepository.save(newUser);
-        return getJwtResponseDTOResponseEntity(response, newUser);
+        setAuthCookies(response, newUser);
+        return "redirect:/books";
     }
 
-    @PostMapping("/refresh")
-    public ResponseEntity<JwtResponseDTO> refreshToken(
-            @CookieValue(name = "refresh_jwt", required = false) String refreshToken,
-            HttpServletResponse response){
-        if (refreshToken == null){
-            throw new RuntimeException("Refresh token is missing in cookies!");
+    @GetMapping("/logout")
+    public String logout(HttpServletResponse response, @CookieValue(value = "refresh_jwt", required = false) String refreshToken) {
+        if(refreshToken != null) {
+            refreshTokenService.deleteByToken(refreshToken);
+            log.info("User successfully logged out. Refresh token invalidated.");
         }
-        return refreshTokenService.findByToken(refreshToken)
-                .map(refreshTokenService::verifyExpiration)
-                .map(tokenEntity -> {
-                    User user = tokenEntity.getUser();
-                    refreshTokenService.deleteByToken(refreshToken);
-                    return getJwtResponseDTOResponseEntity(response, user);
-                })
-                .orElseThrow(() -> new RuntimeException("Refresh token is not in database!"));
+
+        Cookie jwtCookie = new Cookie("jwt_token", null);
+        jwtCookie.setMaxAge(0);
+        jwtCookie.setPath("/");
+        response.addCookie(jwtCookie);
+
+        Cookie refreshCookie = new Cookie("refresh_jwt", null);
+        refreshCookie.setMaxAge(0);
+        refreshCookie.setPath("/");
+        response.addCookie(refreshCookie);
+        return "redirect:/auth/login?logout";
     }
 
-    @DeleteMapping("/logout")
-    public ResponseEntity<?> logout(HttpServletResponse response, @CookieValue("refresh_jwt") String refreshToken) {
-        refreshTokenService.deleteByToken(refreshToken);
-        log.info("User successfully logged out. Refresh token invalidated.");
-        response.setHeader("Authorization", "");
-        Cookie cookie = new Cookie("refresh_jwt", null);
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        response.addCookie(cookie);
-        return ResponseEntity.ok().build();
+    private void setAuthCookies(HttpServletResponse response, User user){
+        String jwtToken = jwtService.generateToken(user);
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
+
+        Cookie jwtCookie = new Cookie("jwt_token", jwtToken);
+        jwtCookie.setHttpOnly(true);
+        jwtCookie.setPath("/");
+        jwtCookie.setMaxAge((int) jwtService.getJwtExpiration() / 1000);
+        response.addCookie(jwtCookie);
+
+        Cookie refreshCookie = new Cookie("refresh_jwt", refreshToken.getToken());
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge((int) refreshTokenService.getRefreshTokenExpiration());
+        response.addCookie(refreshCookie);
     }
 }
