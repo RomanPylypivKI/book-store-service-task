@@ -4,15 +4,16 @@ import com.epam.rd.autocode.spring.project.dto.BookDTO;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @Controller
@@ -24,17 +25,19 @@ public class BookController {
 
     @PreAuthorize("hasAuthority('book:read')")
     @GetMapping
-    public String getBook(
+    public String getBooks(
             @RequestParam(required = false) String title,
+            @PageableDefault(size = 8, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
             Model model
     ){
-        List<BookDTO> books;
+        Page<BookDTO> books;
         if(title != null && !title.isEmpty()){
-            books = bookService.getBookByName(title);
+            books = bookService.getBookByName(title, pageable);
         } else {
-            books = bookService.getAllBooks();
+            books = bookService.getAllBooks(pageable);
         }
-        model.addAttribute("books", books);
+        model.addAttribute("bookPage", books);
+        model.addAttribute("currentTitle", title);
         return "books/books";
     }
 
