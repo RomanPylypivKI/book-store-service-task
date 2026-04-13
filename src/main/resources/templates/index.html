@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{home.title}">Книжковий магазин</title>
+</head>
+<body>
+
+<div style="text-align: right;">
+    <a th:href="@{/home(lang=en)}">English</a> |
+    <a th:href="@{/home(lang=uk)}">Українська</a>
+</div>
+
+<header>
+    <h1 th:text="#{home.welcome}">Ласкаво просимо до нашого магазину!</h1>
+    <nav>
+        <ul>
+            <li><a th:href="@{/books}" th:text="#{nav.catalog}">Каталог книг</a></li>
+
+            <li><a th:href="@{/auth/login}" th:text="#{login.title}">Увійти</a></li>
+            <li><a th:href="@{/auth/signup}" th:text="#{signup.title}">Реєстрація</a></li>
+
+            <li><a th:href="@{/auth/logout}" th:text="#{nav.logout}">Вийти</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <p th:text="#{home.description}">Тут ви знайдете найкращі книги за найвигіднішими цінами.</p>
+</main>
+
+</body>
+</html>
