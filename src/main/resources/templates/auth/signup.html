@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{signup.title}">Реєстрація</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .bg-custom-green { background-color: #2e7d32 !important; }
+        .text-custom-green { color: #2e7d32 !important; }
+        .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
+        .btn-custom-green:hover { background-color: #1b5e20; color: white; }
+        body { background-color: #f8f9fa; }
+    </style>
+</head>
+<body class="d-flex align-items-center py-5 min-vh-100">
+
+<main class="w-100 m-auto" style="max-width: 500px;">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body p-5">
+
+            <div class="text-end mb-2">
+                <a th:href="@{/auth/signup(lang=en)}" class="text-decoration-none text-muted small">EN</a> |
+                <a th:href="@{/auth/signup(lang=uk)}" class="text-decoration-none text-muted small">UK</a>
+            </div>
+
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus text-custom-green" style="font-size: 3.5rem;"></i>
+                <h2 class="fw-bold mt-2" th:text="#{signup.header}">Створити акаунт</h2>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="#{${error}}">Помилка</span>
+            </div>
+
+            <form th:action="@{/auth/signup}" th:object="${signUpDTO}" method="post">
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="name" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''" placeholder="Ім'я">
+                    <label for="name" th:text="#{signup.name}">Повне ім'я</label>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control" id="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="Email">
+                    <label for="email" th:text="#{signup.email}">Email</label>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control" id="password" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''" placeholder="Пароль">
+                    <label for="password" th:text="#{signup.password}">Пароль</label>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="phone" th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" placeholder="Телефон">
+                    <label for="phone" th:text="#{signup.phone}">Телефон</label>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input type="date" class="form-control" id="birthDate" th:field="*{birthDate}" th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid' : ''">
+                    <label for="birthDate" th:text="#{signup.birthDate}">Дата народження</label>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
+                </div>
+
+                <button class="btn btn-custom-green w-100 py-3 rounded-pill fw-bold shadow-sm" type="submit" th:text="#{signup.button}">Зареєструватися</button>
+
+            </form>
+
+            <div class="text-center mt-4">
+                <span class="text-muted" th:text="#{signup.alreadyHaveAccount}">Вже маєте акаунт?</span>
+                <a th:href="@{/auth/login}" class="text-custom-green fw-bold text-decoration-none" th:text="#{login.title}">Увійти</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a th:href="@{/}" class="text-muted text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Повернутися до магазину
+        </a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

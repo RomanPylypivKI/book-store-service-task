@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{error.global.title}">Помилка</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        /* Наш фірмовий зелений колір */
+        .bg-custom-green { background-color: #2e7d32 !important; }
+        .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
+        .btn-custom-green:hover { background-color: #1b5e20; color: white; }
+        body { background-color: #f8f9fa; }
+    </style>
+</head>
+<body class="d-flex align-items-center py-5 min-vh-100">
+
+<main class="w-100 m-auto text-center" style="max-width: 600px;">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+
+            <div class="display-1 text-danger mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <h1 class="fw-bold mb-4" th:text="#{error.global.title}">Щось пішло не так</h1>
+
+            <div th:if="${errorMessageKey}" class="alert alert-danger fs-5 rounded-3 mb-4 shadow-sm" role="alert">
+                <span th:text="#{${errorMessageKey}}">Текст помилки з перекладом</span>
+            </div>
+
+            <div th:if="${rawErrorMessage}" class="alert alert-warning text-break rounded-3 mb-4 shadow-sm text-start" role="alert">
+                <strong><i class="bi bi-bug me-1"></i> Системна інформація:</strong>
+                <br>
+                <span th:text="${rawErrorMessage}">Текст системної помилки</span>
+            </div>
+
+            <a th:href="@{/home}" class="btn btn-custom-green btn-lg px-5 rounded-pill shadow-sm mt-2">
+                <i class="bi bi-house-door me-2"></i><span th:text="#{error.global.back}">Повернутися на головну</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="javascript:history.back()" class="text-muted text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Повернутися на попередню сторінку
+        </a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
