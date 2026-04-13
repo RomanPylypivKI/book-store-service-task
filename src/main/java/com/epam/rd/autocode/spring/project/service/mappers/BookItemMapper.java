@@ -10,10 +10,12 @@ public interface BookItemMapper {
 
     @Mapping(source = "book.name", target = "bookName")
     @Mapping(source = "book.id", target = "bookId")
+    @Mapping(source = "book.price", target = "price")
     BookItemDTO mapToDTO(BookItem bookItem);
 
     @Mapping(source = "bookName", target = "book.name")
     @Mapping(source = "bookId", target = "book.id")
+    @Mapping(source = "price", target = "book.price")
     BookItem mapToEntity(BookItemDTO bookItemDTO);
 
 
