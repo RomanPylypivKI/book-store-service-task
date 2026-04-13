@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -24,4 +25,5 @@ public class BookItem {
     @JoinColumn(name = "book_id")
     private Book book;
     private Integer quantity;
+    private BigDecimal price;
 }
