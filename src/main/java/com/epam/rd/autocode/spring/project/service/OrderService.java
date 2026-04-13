@@ -1,15 +1,23 @@
 package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.*;
 
 public interface OrderService {
 
-    List<OrderDTO> getOrdersByUser(String email);
+    OrderDTO getCart(String email);
+    OrderDTO addBookToCart(String email, UUID bookId);
+
+    Page<OrderDTO> getOrdersByUser(String email, Pageable pageable);
+    Page<OrderDTO> getAllOrders(Pageable pageable);
 
     OrderDTO addOrder(OrderDTO order, String email);
-    List<OrderDTO> getAllOrders();
-
     void deleteOrder(UUID id);
+    void checkoutCart(String email);
+
+    void removeBookFromCart(String email, UUID bookId);
+    void decreaseBookQuantity(String email, UUID bookId);
 }
