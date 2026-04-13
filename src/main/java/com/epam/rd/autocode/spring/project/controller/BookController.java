@@ -7,13 +7,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
-@RestController
-@RequestMapping("/api/books")
+@Controller
+@RequestMapping("/books")
 @RequiredArgsConstructor
 public class BookController {
 
@@ -21,33 +24,54 @@ public class BookController {
 
     @PreAuthorize("hasAuthority('book:read')")
     @GetMapping
-    public ResponseEntity<List<BookDTO>> getBook(
-            @RequestParam(required = false) UUID id,
-            @RequestParam(required = false) String title
+    public String getBook(
+            @RequestParam(required = false) String title,
+            Model model
     ){
-        if (id != null) return ResponseEntity.ok(List.of(bookService.getBookById(id)));
-        if (title != null) return ResponseEntity.ok(bookService.getBookByName(title));
-        return ResponseEntity.ok(bookService.getAllBooks());
-    }
-
-    @PreAuthorize("hasAuthority('book:update')")
-    @PutMapping
-    public ResponseEntity<BookDTO> updateBookById(
-            @RequestParam(required = false) UUID id,
-            @Valid @RequestBody BookDTO bookDTO){
-        return ResponseEntity.status(HttpStatus.OK).body(bookService.updateBookById(id, bookDTO));
-    }
-
-    @PreAuthorize("hasAuthority('book:delete')")
-    @DeleteMapping("/{book}")
-    public ResponseEntity<Void> deleteBookByName(@PathVariable String book){
-        bookService.deleteBookByName(book);
-        return ResponseEntity.noContent().build();
+        List<BookDTO> books;
+        if(title != null && !title.isEmpty()){
+            books = bookService.getBookByName(title);
+        } else {
+            books = bookService.getAllBooks();
+        }
+        model.addAttribute("books", books);
+        return "books/books";
     }
 
     @PreAuthorize("hasAuthority('book:write')")
-    @PostMapping
-    public ResponseEntity<BookDTO> addBook(@Valid @RequestBody BookDTO book){
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookService.addBook(book));
+    @GetMapping("/new")
+    public String showAddForm(Model model){
+        model.addAttribute("bookDTO", new BookDTO());
+        return "books/book-form";
     }
+
+    @PreAuthorize("hasAuthority('book:update')")
+    @GetMapping("/edit")
+    public String showEditForm(@RequestParam UUID id, Model model){
+        BookDTO book = bookService.getBookById(id);
+        model.addAttribute("bookDTO", book);
+        return "books/book-form";
+    }
+
+    @PreAuthorize("hasAnyAuthority('book:write', 'book:update')")
+    @PostMapping("/save")
+    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult){
+        if (bindingResult.hasErrors()){
+            return "books/book-form";
+        }
+        if (bookDTO.getId() == null){
+            bookService.addBook(bookDTO);
+        } else {
+            bookService.updateBookById(bookDTO.getId(), bookDTO);
+        }
+        return "redirect:/books";
+    }
+
+    @PreAuthorize("hasAuthority('book:delete')")
+    @PostMapping("/delete/{title}")
+    public String deleteBookByName(@PathVariable String title){
+        bookService.deleteBookByName(title);
+        return "redirect:/books";
+    }
+
 }
