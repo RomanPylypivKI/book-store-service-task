@@ -8,7 +8,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
-        /* Додамо невеличкий кастомний відтінок зеленого, якщо стандартний занадто яскравий */
         .bg-custom-green { background-color: #2e7d32 !important; }
         .text-custom-green { color: #2e7d32 !important; }
         .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
@@ -17,58 +16,7 @@
 </head>
 <body class="bg-light">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-custom-green shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/}">
-            <i class="bi bi-book-half me-2"></i><span th:text="#{home.title}">Книжковий магазин</span>
-        </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{/books}" th:text="#{nav.catalog}">Каталог книг</a>
-                </li>
-            </ul>
-
-            <ul class="navbar-nav align-items-center">
-                <li class="nav-item dropdown me-3">
-                    <a class="nav-link dropdown-toggle" href="#" id="langDropdown" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-globe me-1"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
-                        <li><a class="dropdown-item" th:href="@{/(lang=uk)}">Українська</a></li>
-                    </ul>
-                </li>
-
-                <th:block sec:authorize="isAnonymous()">
-                    <li class="nav-item">
-                        <a class="btn btn-outline-light btn-sm me-2" th:href="@{/auth/login}" th:text="#{login.title}">Увійти</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-light text-custom-green fw-bold btn-sm" th:href="@{/auth/signup}" th:text="#{signup.title}">Реєстрація</a>
-                    </li>
-                </th:block>
-
-                <th:block sec:authorize="isAuthenticated()">
-                    <li class="nav-item me-3">
-                            <span class="text-light small">
-                                <i class="bi bi-person-circle me-1"></i>
-                                <strong sec:authentication="name">User Email</strong>
-                            </span>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-danger btn-sm" th:href="@{/auth/logout}" th:text="#{nav.logout}">Вийти</a>
-                    </li>
-                </th:block>
-            </ul>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container mt-5">
     <div class="p-5 text-center bg-white rounded-4 shadow-sm border border-success-subtle">
