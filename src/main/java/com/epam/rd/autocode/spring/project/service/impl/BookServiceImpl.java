@@ -7,6 +7,8 @@ import com.epam.rd.autocode.spring.project.repo.BookRepository;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import com.epam.rd.autocode.spring.project.service.mappers.BookMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,8 +25,8 @@ public class BookServiceImpl implements BookService {
     private final BookMapper mapper;
 
     @Override
-    public List<BookDTO> getAllBooks() {
-        return bookRepository.findAll().stream().map(mapper::mapToDTO).toList();
+    public Page<BookDTO> getAllBooks(Pageable pageable) {
+        return bookRepository.findAll(pageable).map(mapper::mapToDTO);
     }
 
     @Override
@@ -34,8 +36,8 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<BookDTO> getBookByName(String name) {
-        return bookRepository.findByName(name).stream().map(mapper::mapToDTO).toList();
+    public Page<BookDTO> getBookByName(String name, Pageable pageable) {
+        return bookRepository.findByNameContainingIgnoreCase(name, pageable).map(mapper::mapToDTO);
     }
 
     @Override
