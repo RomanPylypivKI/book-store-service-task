@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{order.history.title}">Мої замовлення</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .bg-custom-green { background-color: #2e7d32 !important; }
+        .text-custom-green { color: #2e7d32 !important; }
+        .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
+        .btn-custom-green:hover { background-color: #1b5e20; color: white; }
+        body { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5 mb-5">
+    <h2 class="fw-bold text-custom-green mb-4">
+        <i class="bi bi-clock-history me-2"></i><span th:text="#{order.history.header}">Історія замовлень</span>
+    </h2>
+
+    <div th:if="${orderPage.isEmpty()}" class="card shadow-sm border-0 rounded-4 text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-box-seam text-muted" style="font-size: 4rem;"></i>
+            <h4 class="mt-3 text-muted" th:text="#{order.history.empty}">Ви ще нічого не замовили</h4>
+            <a th:href="@{/books}" class="btn btn-custom-green mt-3 px-4 rounded-pill">
+                <span th:text="#{cart.back.to.shop}">Перейти до покупок</span>
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${!orderPage.isEmpty()}" class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4" style="width: 35%;" th:text="#{order.field.id}">№ Замовлення</th>
+                    <th style="width: 20%;" th:text="#{order.field.date}">Дата</th>
+                    <th style="width: 15%;" th:text="#{order.field.status}">Статус</th>
+                    <th style="width: 20%;" th:text="#{order.field.total}">Загальна сума</th>
+                    <th class="text-center pe-4" style="width: 10%;" th:text="#{cart.action}">Переглянути</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orderPage.content}">
+                    <td class="ps-4 fw-bold text-muted small" th:text="${order.id}">ID</td>
+                    <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">13.04.2026 22:01</td>
+                    <td>
+                        <span class="badge rounded-pill"
+                            th:classappend="${
+                                order.status.name() == 'COMPLETED' ? 'bg-success' :
+                                (order.status.name() == 'PAID' ? 'bg-info' :
+                                (order.status.name() == 'SHIPPED' ? 'bg-warning text-dark' :
+                                (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')))
+                              }"
+                              th:text="#{ 'order.status.' + ${order.status} }">
+                            Статус
+                        </span>
+                    </td>
+                    <td class="fw-bold text-custom-green">
+                        <span th:text="${#numbers.formatDecimal(order.price, 1, 'WHITESPACE', 2, 'POINT')}">1200.00</span> ₴
+                    </td>
+                    <td class="text-center pe-4">
+                        <button class="btn btn-sm btn-outline-success rounded-circle">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav th:if="${orderPage.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
+                <a class="page-link text-custom-green" th:href="@{/orders(page=${orderPage.number - 1})}" th:text="#{page.previous}">Попередня</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}"
+                th:classappend="${orderPage.number == i} ? 'active'">
+                <a class="page-link" th:classappend="${orderPage.number == i} ? 'bg-custom-green border-success text-white' : 'text-custom-green'"
+                   th:href="@{/orders(page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
+                <a class="page-link text-custom-green" th:href="@{/orders(page=${orderPage.number + 1})}" th:text="#{page.next}">Наступна</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
