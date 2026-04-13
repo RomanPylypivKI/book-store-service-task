@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.dto;
 
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,6 +31,9 @@ public class OrderDTO{
 
     @NotNull
     private BigDecimal price;
+
+    @NotNull
+    private OrderStatus status;
 
     @NotNull
     private List<BookItemDTO> bookItems;
