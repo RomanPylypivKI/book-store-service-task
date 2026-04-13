@@ -18,6 +18,19 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/books}" th:text="#{nav.catalog}">Каталог</a>
                 </li>
+
+                <th:block sec:authorize="isAuthenticated()">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/orders/cart}">
+                            <i class="bi bi-cart3 me-1"></i><span th:text="#{nav.cart}">Кошик</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/orders}">
+                            <i class="bi bi-box-seam me-1"></i><span th:text="#{nav.orders}">Мої замовлення</span>
+                        </a>
+                    </li>
+                </th:block>
             </ul>
 
             <ul class="navbar-nav align-items-center">
@@ -43,10 +56,10 @@
 
                 <th:block sec:authorize="isAuthenticated()">
                     <li class="nav-item me-3">
-                            <span class="text-light small">
-                                <i class="bi bi-person-circle me-1"></i>
-                                <strong sec:authentication="name">User Email</strong>
-                            </span>
+                        <span class="text-light small">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <strong sec:authentication="name">User Email</strong>
+                        </span>
                     </li>
                     <li class="nav-item">
                         <a class="btn btn-danger btn-sm" th:href="@{/auth/logout}" th:text="#{nav.logout}">Вийти</a>
