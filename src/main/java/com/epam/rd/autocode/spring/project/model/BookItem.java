@@ -25,5 +25,4 @@ public class BookItem {
     @JoinColumn(name = "book_id")
     private Book book;
     private Integer quantity;
-    private BigDecimal price;
 }
