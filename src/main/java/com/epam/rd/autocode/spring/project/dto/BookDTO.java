@@ -12,11 +12,15 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookDTO{
+
+    private UUID id;
+
     @NotBlank
     private String name;
     @NotBlank
