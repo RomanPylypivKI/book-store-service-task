@@ -22,6 +22,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+
 @Controller
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -37,7 +39,7 @@ public class AuthController {
     @GetMapping("/login")
     public String showLoginForm(Model model){
         model.addAttribute("loginDTO", new LoginDTO());
-        return "login";
+        return "auth/login";
     }
 
     @PostMapping("/login")
@@ -46,6 +48,7 @@ public class AuthController {
             HttpServletResponse response,
             Model model){
         try {
+            log.info("User attempted to login.");
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             request.getEmail(),
@@ -55,17 +58,19 @@ public class AuthController {
             User user = userRepository.findByEmail(request.getEmail())
                     .orElseThrow(() -> new NotFoundException("error.user.notfound"));
             setAuthCookies(response, user);
-            return "redirect:/books";
+            log.info("User logged in");
+            return "redirect:/";
         } catch (Exception e) {
+            log.info("User could not log in.");
             model.addAttribute("error", "error.bad.credentials");
-            return "login";
+            return "auth/login";
         }
     }
 
     @GetMapping("/signup")
     public String showSignUpForm(Model model){
-        model.addAttribute("singUpDTO", new SignUpDTO());
-        return "singup";
+        model.addAttribute("signUpDTO", new SignUpDTO());
+        return "auth/signup";
     }
 
     @PostMapping("/signup")
@@ -74,12 +79,15 @@ public class AuthController {
             BindingResult bindingResult,
             HttpServletResponse response,
             Model model){
+        log.info("User attempted to login.");
         if (bindingResult.hasErrors()){
-            return "signup";
+            log.info("User could not register.");
+            return "auth/signup";
         }
         if (userRepository.findByEmail(request.getEmail()).isPresent()){
             model.addAttribute("error", "error.email.taken");
-            return "signup";
+            log.info("The user attempted to register with an existing email address.");
+            return "auth/signup";
         }
         User newUser = new User();
         newUser.setEmail(request.getEmail());
@@ -88,9 +96,11 @@ public class AuthController {
         newUser.setPhone(request.getPhone());
         newUser.setBirthDate(request.getBirthDate());
         newUser.setRole(Role.CLIENT);
+        newUser.setBalance(BigDecimal.ZERO);
         userRepository.save(newUser);
         setAuthCookies(response, newUser);
-        return "redirect:/books";
+        log.info("User registered.");
+        return "redirect:/";
     }
 
     @GetMapping("/logout")
