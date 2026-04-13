@@ -35,7 +35,7 @@ public class SecurityConfig{
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/error", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/","/auth/**", "/error", "/css/**", "/js/**").permitAll()
                 .anyRequest().authenticated())
                 .sessionManagement(sess -> sess
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
