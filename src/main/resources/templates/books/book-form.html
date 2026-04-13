@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{book.manage.title}">Керування книгою</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .bg-custom-green { background-color: #2e7d32 !important; }
+        .text-custom-green { color: #2e7d32 !important; }
+        .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
+        .btn-custom-green:hover { background-color: #1b5e20; color: white; }
+        body { background-color: #f8f9fa; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container mt-5 mb-5" style="max-width: 800px;">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body p-5">
+
+            <div class="text-center mb-5">
+                <i class="bi bi-journal-text text-custom-green" style="font-size: 3rem;"></i>
+                <h2 class="fw-bold mt-2" th:if="${bookDTO.id == null}" th:text="#{book.add.header}">Додати нову книгу</h2>
+                <h2 class="fw-bold mt-2" th:if="${bookDTO.id != null}" th:text="#{book.edit.header}">Редагувати книгу</h2>
+            </div>
+
+            <form th:action="@{/books/save}" th:object="${bookDTO}" method="post">
+
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="row g-3">
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="text" class="form-control" id="name" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''" th:placeholder="#{book.field.name}">
+                        <label for="name" class="ms-2" th:text="#{book.field.name}">Назва</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="text" class="form-control" id="author" th:field="*{author}" th:classappend="${#fields.hasErrors('author')} ? 'is-invalid' : ''" th:placeholder="#{book.field.author}">
+                        <label for="author" class="ms-2" th:text="#{book.field.author}">Автор</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="text" class="form-control" id="genre" th:field="*{genre}" th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid' : ''" th:placeholder="#{book.field.genre}">
+                        <label for="genre" class="ms-2" th:text="#{book.field.genre}">Жанр</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="date" class="form-control" id="publicationDate" th:field="*{publicationDate}" th:classappend="${#fields.hasErrors('publicationDate')} ? 'is-invalid' : ''">
+                        <label for="publicationDate" class="ms-2" th:text="#{book.field.date}">Дата публікації</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('publicationDate')}" th:errors="*{publicationDate}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="number" class="form-control" id="price" th:field="*{price}" step="0.01" th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''" th:placeholder="#{book.field.price}">
+                        <label for="price" class="ms-2" th:text="#{book.field.price}">Ціна</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <input type="number" class="form-control" id="pages" th:field="*{pages}" th:classappend="${#fields.hasErrors('pages')} ? 'is-invalid' : ''" th:placeholder="#{book.field.pages}">
+                        <label for="pages" class="ms-2" th:text="#{book.field.pages}">Кількість сторінок</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('pages')}" th:errors="*{pages}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <select class="form-select" id="language" th:field="*{language}" th:classappend="${#fields.hasErrors('language')} ? 'is-invalid' : ''">
+                            <option value="" disabled selected th:text="#{book.field.lang.select}">Оберіть мову</option>
+                            <option th:each="lang : ${T(com.epam.rd.autocode.spring.project.model.enums.Language).values()}"
+                                    th:value="${lang}" th:text="#{${'enum.language.' + lang.name()}}"></option>
+                        </select>
+                        <label for="language" class="ms-2" th:text="#{book.field.lang}">Мова</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('language')}" th:errors="*{language}"></div>
+                    </div>
+
+                    <div class="col-md-6 form-floating mb-2">
+                        <select class="form-select" id="ageGroup" th:field="*{ageGroup}" th:classappend="${#fields.hasErrors('ageGroup')} ? 'is-invalid' : ''">
+                            <option value="" disabled selected th:text="#{book.field.age.select}">Оберіть вікову групу</option>
+                            <option th:each="age : ${T(com.epam.rd.autocode.spring.project.model.enums.AgeGroup).values()}"
+                                    th:value="${age}" th:text="#{${'enum.agegroup.' + age.name()}}"></option>
+                        </select>
+                        <label for="ageGroup" class="ms-2" th:text="#{book.field.age}">Вікова група</label>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('ageGroup')}" th:errors="*{ageGroup}"></div>
+                    </div>
+
+                    <div class="col-12 form-floating mb-2">
+                        <textarea class="form-control" id="characteristics" th:field="*{characteristics}" style="height: 80px" th:placeholder="#{book.field.characteristics}"></textarea>
+                        <label for="characteristics" class="ms-2" th:text="#{book.field.characteristics}">Характеристики</label>
+                    </div>
+
+                    <div class="col-12 form-floating mb-4">
+                        <textarea class="form-control" id="description" th:field="*{description}" style="height: 120px" th:placeholder="#{book.field.description}"></textarea>
+                        <label for="description" class="ms-2" th:text="#{book.field.description}">Опис книги</label>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-2">
+                    <a th:href="@{/books}" class="btn btn-light w-50 py-3 rounded-pill fw-bold border shadow-sm" th:text="#{button.cancel}">Скасувати</a>
+                    <button class="btn btn-custom-green w-50 py-3 rounded-pill fw-bold shadow-sm" type="submit">
+                        <i class="bi bi-check-lg me-2"></i><span th:text="#{button.save}">Зберегти книгу</span>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
