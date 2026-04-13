@@ -9,8 +9,11 @@ import org.mapstruct.Mapping;
 public interface BookItemMapper {
 
     @Mapping(source = "book.name", target = "bookName")
+    @Mapping(source = "book.id", target = "bookId")
     BookItemDTO mapToDTO(BookItem bookItem);
+
     @Mapping(source = "bookName", target = "book.name")
+    @Mapping(source = "bookId", target = "book.id")
     BookItem mapToEntity(BookItemDTO bookItemDTO);
 
 
