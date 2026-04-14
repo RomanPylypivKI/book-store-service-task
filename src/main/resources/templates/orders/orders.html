@@ -66,11 +66,11 @@
                     </td>
                     <td class="fw-bold text-custom-green">
                         <span th:text="${#numbers.formatDecimal(order.price, 1, 'WHITESPACE', 2, 'POINT')}">1200.00</span> ₴
-                    </td>
-                    <td class="text-center pe-4">
-                        <button class="btn btn-sm btn-outline-success rounded-circle">
+                    <td>
+                        <a th:href="@{/orders/{id}(id=${order.id})}"
+                           class="btn btn-outline-success btn-sm rounded-circle shadow-sm">
                             <i class="bi bi-eye"></i>
-                        </button>
+                        </a>
                     </td>
                 </tr>
                 </tbody>
