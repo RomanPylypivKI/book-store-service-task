@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
-import java.util.List;
 import java.util.UUID;
 
 
@@ -32,7 +31,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookDTO getBookById(UUID id){
         return mapper.mapToDTO((bookRepository.findById(id))
-                .orElseThrow(() -> new NotFoundException("Book not found.")));
+                .orElseThrow(() -> new NotFoundException("error.book.notfound")));
     }
 
     @Override
@@ -44,7 +43,7 @@ public class BookServiceImpl implements BookService {
     public BookDTO updateBookById(UUID id, BookDTO book) {
 
         Book existingBook = bookRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Book not found"));
+                .orElseThrow(() -> new NotFoundException("error.book.notfound"));
         existingBook.setName(book.getName());
         existingBook.setGenre(book.getGenre());
         existingBook.setAgeGroup(book.getAgeGroup());
@@ -62,7 +61,7 @@ public class BookServiceImpl implements BookService {
     @Override
     @Transactional
     public void deleteBookByName(String name) {
-        bookRepository.deleteByName(name).orElseThrow(() -> new NotFoundException("Book not found: " + name));
+        bookRepository.deleteByName(name).orElseThrow(() -> new NotFoundException("error.book.notfound"));
     }
 
     @Override

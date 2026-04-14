@@ -4,6 +4,7 @@ import com.epam.rd.autocode.spring.project.dto.BookDTO;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,6 +20,7 @@ import java.util.UUID;
 @Controller
 @RequestMapping("/books")
 @RequiredArgsConstructor
+@Slf4j
 public class BookController {
 
     private final BookService bookService;
@@ -30,10 +32,13 @@ public class BookController {
             @PageableDefault(size = 8, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
             Model model
     ){
+        log.info("Get books");
         Page<BookDTO> books;
         if(title != null && !title.isEmpty()){
+            log.info("Gets all {} books", title);
             books = bookService.getBookByName(title, pageable);
         } else {
+            log.info("Get all books");
             books = bookService.getAllBooks(pageable);
         }
         model.addAttribute("bookPage", books);
@@ -44,6 +49,7 @@ public class BookController {
     @PreAuthorize("hasAuthority('book:write')")
     @GetMapping("/new")
     public String showAddForm(Model model){
+        log.info("Create a new book");
         model.addAttribute("bookDTO", new BookDTO());
         return "books/book-form";
     }
@@ -51,6 +57,7 @@ public class BookController {
     @PreAuthorize("hasAuthority('book:update')")
     @GetMapping("/edit")
     public String showEditForm(@RequestParam UUID id, Model model){
+        log.info("Start update a book");
         BookDTO book = bookService.getBookById(id);
         model.addAttribute("bookDTO", book);
         return "books/book-form";
@@ -64,8 +71,10 @@ public class BookController {
         }
         if (bookDTO.getId() == null){
             bookService.addBook(bookDTO);
+            log.info("Created a new book");
         } else {
             bookService.updateBookById(bookDTO.getId(), bookDTO);
+            log.info("Updated a book");
         }
         return "redirect:/books";
     }
@@ -73,7 +82,9 @@ public class BookController {
     @PreAuthorize("hasAuthority('book:delete')")
     @PostMapping("/delete/{title}")
     public String deleteBookByName(@PathVariable String title){
+        log.info("Delete a book: {}", title);
         bookService.deleteBookByName(title);
+        log.info("Deleted a book: {}", title);
         return "redirect:/books";
     }
 

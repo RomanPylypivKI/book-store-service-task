@@ -2,29 +2,25 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
 import com.epam.rd.autocode.spring.project.service.OrderService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.web.PageableDefault;;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @Controller
 @RequestMapping("/orders")
 @RequiredArgsConstructor
+@Slf4j
 public class OrderController {
 
     private final OrderService orderService;
@@ -40,7 +36,9 @@ public class OrderController {
     @PreAuthorize("hasAuthority('order:write')")
     @PostMapping("/cart/add")
     public  String addToCart(@RequestParam UUID bookId, Authentication authentication){
+        log.info("Add book with id {} to cart", bookId);
         orderService.addBookToCart(authentication.getName(), bookId);
+        log.info("Completed");
         return "redirect:/books";
     }
 
@@ -58,6 +56,7 @@ public class OrderController {
             Authentication authentication,
             Model model
             ){
+        log.info("Get orders");
         boolean isClient = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch(role -> role.equals("ROLE_CLIENT"));
@@ -81,6 +80,7 @@ public class OrderController {
     @PreAuthorize("hasAuthority('order:write')")
     @PostMapping("/cart/remove")
     public String removeFromCart(@RequestParam UUID bookId, Authentication authentication) {
+        log.info("Remove a book with id {} from cart", bookId);
         orderService.removeBookFromCart(authentication.getName(), bookId);
         return "redirect:/orders/cart";
     }

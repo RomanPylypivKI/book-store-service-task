@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
                 .filter(item -> item.getBook().getId().equals(bookId))
                 .findFirst();
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new NotFoundException("Book not found"));
+                .orElseThrow(() -> new NotFoundException("error.book.notfound"));
         if (existingItem.isPresent()) {
             BookItem item = existingItem.get();
             item.setQuantity(item.getQuantity() + 1);
@@ -79,11 +78,11 @@ public class OrderServiceImpl implements OrderService {
     public OrderDTO addOrder(OrderDTO orderDTO, String email) {
         Order order = mapper.mapToEntity(orderDTO);
         order.setUser(userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found.")));
+                .orElseThrow(() -> new NotFoundException("error.user.notfound")));
         if (order.getBookItems() != null) {
             order.getBookItems().forEach(item -> {
                 Book book = bookRepository.findById(item.getBook().getId())
-                        .orElseThrow(() -> new NotFoundException("Book not found: " + item.getBook().getName()));
+                        .orElseThrow(() -> new NotFoundException("error.book.notfound"));
                 item.setBook(book);
                 item.setOrder(order);
             });
@@ -106,10 +105,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void checkoutCart(String email) {
         Order cart = orderRepository.findByUserEmailAndStatus(email, OrderStatus.CART)
-                .orElseThrow(() -> new NotFoundException("Кошик порожній або не знайдений"));
+                .orElseThrow(() -> new NotFoundException("error.cart.notfound"));
 
         if (cart.getBookItems() == null || cart.getBookItems().isEmpty()) {
-            throw new IllegalStateException("Не можна оформити порожній кошик");
+            throw new IllegalStateException("error.cart.notfound");
         }
 
         cart.setStatus(OrderStatus.PAID);
@@ -119,11 +118,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void removeBookFromCart(String email, UUID bookId) {
         Order cart = orderRepository.findByUserEmailAndStatus(email, OrderStatus.CART)
-                .orElseThrow(() -> new NotFoundException("Cart not found"));
+                .orElseThrow(() -> new NotFoundException("error.cart.notfound"));
         BookItem itemToRemove = cart.getBookItems().stream()
                 .filter(item -> item.getBook().getId().equals(bookId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Book not found in cart"));
+                .orElseThrow(() -> new NotFoundException("error.book.notfound"));
         BigDecimal totalItemPrice = itemToRemove.getBook().getPrice()
                 .multiply(BigDecimal.valueOf(itemToRemove.getQuantity()));
         cart.setPrice(cart.getPrice().subtract(totalItemPrice));
@@ -135,11 +134,11 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void decreaseBookQuantity(String email, UUID bookId) {
         Order cart = orderRepository.findByUserEmailAndStatus(email, OrderStatus.CART)
-                .orElseThrow(() -> new NotFoundException("Cart not found"));
+                .orElseThrow(() -> new NotFoundException("error.cart.notfound"));
         BookItem item = cart.getBookItems().stream()
                 .filter(i -> i.getBook().getId().equals(bookId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("Book not found"));
+                .orElseThrow(() -> new NotFoundException("error.book.notfound"));
 
         if (item.getQuantity() > 1) {
             item.setQuantity(item.getQuantity() - 1);
@@ -152,7 +151,7 @@ public class OrderServiceImpl implements OrderService {
 
     private Order createNewCart(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("error.user.notfound"));
 
         Order newCart = new Order();
         newCart.setUser(user);
