@@ -25,6 +25,9 @@ public class OrderDTO{
     @NotBlank
     private String userEmail;
 
+    @NotBlank
+    private String userName;
+
     @Past
     @NotNull
     private LocalDateTime orderDate;
