@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="#{order.history.title}">Мої замовлення</title>
+    <title th:text="#{order.history.title}">Замовлення</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="icon" type="image/png" th:href="@{/images/logo.png}">
@@ -40,15 +40,17 @@
                 <thead class="table-light">
                 <tr>
                     <th class="ps-4" style="width: 35%;" th:text="#{order.field.id}">№ Замовлення</th>
+                    <th style="width: 20%;" th:text="#{order.field.user}">Користувач</th>
                     <th style="width: 20%;" th:text="#{order.field.date}">Дата</th>
-                    <th style="width: 15%;" th:text="#{order.field.status}">Статус</th>
-                    <th style="width: 20%;" th:text="#{order.field.total}">Загальна сума</th>
+                    <th style="width: 10%;" th:text="#{order.field.status}">Статус</th>
+                    <th style="width: 30%;" th:text="#{order.field.total}">Загальна сума</th>
                     <th class="text-center pe-4" style="width: 10%;" th:text="#{cart.action}">Переглянути</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="order : ${orderPage.content}">
                     <td class="ps-4 fw-bold text-muted small" th:text="${order.id}">ID</td>
+                    <td th:text="${order.userEmail}">User@email.com</td>
                     <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">13.04.2026 22:01</td>
                     <td>
                         <span class="badge rounded-pill"
