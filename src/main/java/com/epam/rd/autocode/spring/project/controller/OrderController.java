@@ -14,6 +14,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.UUID;
 
@@ -42,12 +43,7 @@ public class OrderController {
         return "redirect:/books";
     }
 
-    @PreAuthorize("hasAuthority('order:write')")
-    @PostMapping("/cart/checkout")
-    public String checkout(Authentication authentication){
-        orderService.checkoutCart(authentication.getName());
-        return "redirect:/orders";
-    }
+
 
     @PreAuthorize("hasAuthority('order:read')")
     @GetMapping
@@ -95,6 +91,39 @@ public class OrderController {
     public String increase(@RequestParam UUID bookId, Authentication authentication) {
         orderService.addBookToCart(authentication.getName(), bookId);
         return "redirect:/orders/cart";
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('order:write', 'order:update') or @orderService.isOrderOwner(#id, principal.id)")
+    public String getOrderDetails(@PathVariable UUID id, Model model){
+        OrderDTO orderDTO = orderService.getById(id);
+        model.addAttribute("order", orderDTO);
+        return "orders/details";
+    }
+
+    @PostMapping("/cancel/{id}")
+    @PreAuthorize("hasAnyAuthority('user:write', 'user:update') or @orderService.isOrderOwner(#id, principal.id)")
+    public String cancelOrder(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.cancelOrder(id);
+            redirectAttributes.addFlashAttribute("message", "Замовлення успішно скасовано.");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", "Це замовлення вже неможливо скасувати.");
+        }
+        return "redirect:/orders";
+    }
+
+    @PreAuthorize("hasAuthority('order:write')")
+    @PostMapping("/cart/checkout")
+    public String checkout(Authentication authentication, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.checkoutCart(authentication.getName());
+            redirectAttributes.addFlashAttribute("message", "Замовлення успішно оплачено!");
+            return "redirect:/orders";
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/orders/cart";
+        }
     }
 
 }
