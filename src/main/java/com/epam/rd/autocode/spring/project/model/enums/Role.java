@@ -10,9 +10,10 @@ public enum Role {
     ADMIN(Set.of(Permission.BOOK_UPDATE, Permission.BOOK_WRITE, Permission.BOOK_READ, Permission.BOOK_DELETE,
             Permission.USER_READ, Permission.USER_WRITE, Permission.USER_UPDATE, Permission.USER_DELETE,
             Permission.ORDER_READ, Permission.ORDER_WRITE, Permission.ORDER_UPDATE, Permission.ORDER_DELETE)),
-    EMPLOYEE(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.USER_READ, Permission.ORDER_UPDATE,
-            Permission.ORDER_DELETE, Permission.ORDER_WRITE)),
-    CLIENT(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.ORDER_WRITE));
+    EMPLOYEE(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.USER_READ, Permission.USER_UPDATE,
+            Permission.ORDER_UPDATE, Permission.ORDER_DELETE, Permission.ORDER_WRITE)),
+    CLIENT(Set.of(Permission.BOOK_READ, Permission.ORDER_READ, Permission.ORDER_WRITE)),
+    NO_ACTIVE(Set.of(Permission.NO_PERMISSION));
 
     private final Set<Permission> permissions;
 

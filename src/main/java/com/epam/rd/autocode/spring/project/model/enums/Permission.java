@@ -15,7 +15,8 @@ public enum Permission {
     USER_WRITE("user:write"),
     USER_READ("user:read"),
     USER_UPDATE("user:update"),
-    USER_DELETE("user:delete");
+    USER_DELETE("user:delete"),
+    NO_PERMISSION("no_permission");
 
 
 
