@@ -46,8 +46,15 @@
                     </div>
                 </div>
 
-                <div class="mt-4 d-grid">
-                    <a href="/books" class="btn btn-outline-success rounded-pill" th:text="#{cart.back.to.shop}">До каталогу</a>
+                <div class="mt-4 d-flex gap-2">
+                    <a th:href="@{/users/edit/{id}(id=${user.id})}" class="btn btn-success bg-custom-green border-0 rounded-pill flex-grow-1">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        <span th:text="#{profile.edit}">Редагувати профіль</span>
+                    </a>
+
+                    <a href="/books" class="btn btn-outline-success rounded-pill flex-grow-1" th:text="#{cart.back.to.shop}">
+                        До каталогу
+                    </a>
                 </div>
             </div>
         </div>
