@@ -32,6 +32,7 @@ public class User implements UserDetails {
     private BigDecimal balance;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "role", length = 20)
     private Role role;
 
     @Override
