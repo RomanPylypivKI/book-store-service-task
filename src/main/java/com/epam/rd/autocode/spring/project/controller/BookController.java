@@ -88,4 +88,11 @@ public class BookController {
         return "redirect:/books";
     }
 
+    @GetMapping("/{id}")
+    public String getBookDetails(@PathVariable UUID id, Model model){
+        BookDTO book = bookService.getBookById(id);
+        model.addAttribute("book", book);
+        return "books/details";
+    }
+
 }
