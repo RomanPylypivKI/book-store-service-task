@@ -21,6 +21,13 @@
                     <a class="nav-link" th:href="@{/books}" th:text="#{nav.catalog}">Каталог</a>
                 </li>
 
+                <li class="nav-item" sec:authorize="hasAuthority('user:read')">
+                    <a class="nav-link" th:href="@{/users}">
+                        <i class="bi bi-people me-1"></i>
+                        <span th:text="#{user.management.title}">Користувачі</span>
+                    </a>
+                </li>
+
                 <th:block sec:authorize="isAuthenticated()">
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/orders/cart}">
