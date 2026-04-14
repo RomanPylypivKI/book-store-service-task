@@ -11,10 +11,12 @@ public interface OrderService {
     OrderDTO getCart(String email);
     OrderDTO addBookToCart(String email, UUID bookId);
 
+    OrderDTO getById(UUID id);
     Page<OrderDTO> getOrdersByUser(String email, Pageable pageable);
     Page<OrderDTO> getAllOrders(Pageable pageable);
 
     OrderDTO addOrder(OrderDTO order, String email);
+    void cancelOrder(UUID id);
     void deleteOrder(UUID id);
     void checkoutCart(String email);
 

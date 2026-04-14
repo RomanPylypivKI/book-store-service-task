@@ -70,6 +70,11 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public OrderDTO getById(UUID id) {
+        return mapper.mapToDTO(orderRepository.findById(id).orElseThrow(() -> new NotFoundException("error.order.notfound")));
+    }
+
+    @Override
     public Page<OrderDTO> getOrdersByUser(String email, Pageable pageable) {
         return orderRepository.findAllByUserEmail(email, pageable).map(mapper::mapToDTO);
     }
@@ -92,6 +97,17 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public void cancelOrder(UUID id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("error.order.notfound"));
+        if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
+            throw new IllegalStateException("It is not possible to cancel the order in its current status.і");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+    }
+
+    @Override
     public Page<OrderDTO> getAllOrders(Pageable pageable){
         return orderRepository.findAll(pageable).map(mapper::mapToDTO);
     }
@@ -103,15 +119,22 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public void checkoutCart(String email) {
         Order cart = orderRepository.findByUserEmailAndStatus(email, OrderStatus.CART)
                 .orElseThrow(() -> new NotFoundException("error.cart.notfound"));
-
         if (cart.getBookItems() == null || cart.getBookItems().isEmpty()) {
-            throw new IllegalStateException("error.cart.notfound");
+            throw new IllegalStateException("Ваш кошик порожній");
         }
-
+        User user = cart.getUser();
+        BigDecimal totalPrice = cart.getPrice();
+        if (user.getBalance() == null || user.getBalance().compareTo(totalPrice) < 0) {
+            throw new IllegalStateException("error.balance.massage");
+        }
+        user.setBalance(user.getBalance().subtract(totalPrice));
+        userRepository.save(user);
         cart.setStatus(OrderStatus.PAID);
+        cart.setOrderDate(LocalDateTime.now());
         orderRepository.save(cart);
     }
 
