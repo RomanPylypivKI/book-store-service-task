@@ -30,6 +30,13 @@ public class GlobalExceptionHandler {
         return "error";
     }
 
+    @ExceptionHandler(InsufficientFundsException.class)
+    public String handleInsufficientFundsException(InsufficientFundsException exception, Model model){
+        log.warn("Insufficient Funds: {}", exception.getMessage());
+        model.addAttribute("errorMessageKey", exception.getMessage());
+        return "error";
+    }
+
     @ExceptionHandler(Exception.class)
     public String handleGlobalException(Exception exception, Model model){
         model.addAttribute("rawErrorMessage", exception.getMessage());
