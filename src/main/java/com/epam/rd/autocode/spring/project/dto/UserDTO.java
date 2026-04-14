@@ -31,7 +31,6 @@ public class UserDTO {
     private String phone;
 
     @NotBlank
-    @NumberFormat
     private String name;
 
     @Past
