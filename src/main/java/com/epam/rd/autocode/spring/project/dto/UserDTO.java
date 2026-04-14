@@ -36,6 +36,7 @@ public class UserDTO {
     @Past
     private LocalDate birthDate;
 
+    @NumberFormat(style = NumberFormat.Style.CURRENCY)
     private BigDecimal balance;
 
     @NotNull
