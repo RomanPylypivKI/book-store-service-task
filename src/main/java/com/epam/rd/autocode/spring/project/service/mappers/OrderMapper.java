@@ -9,8 +9,10 @@ import org.mapstruct.Mapping;
 public interface OrderMapper {
 
     @Mapping(source = "user.email", target = "userEmail")
+    @Mapping(source = "user.name", target = "userName")
     OrderDTO mapToDTO(Order order);
     @Mapping(source = "userEmail", target = "user.email")
+    @Mapping(source = "userName", target = "user.name")
     Order mapToEntity(OrderDTO orderDTO);
 
 }
