@@ -1,9 +1,11 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.BookFilter;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.repo.BookRepository;
+import com.epam.rd.autocode.spring.project.repo.spec.BookSpecification;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import com.epam.rd.autocode.spring.project.service.mappers.BookMapper;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 import java.util.UUID;
 
@@ -37,6 +38,11 @@ public class BookServiceImpl implements BookService {
     @Override
     public Page<BookDTO> getBookByName(String name, Pageable pageable) {
         return bookRepository.findByNameContainingIgnoreCase(name, pageable).map(mapper::mapToDTO);
+    }
+
+    @Override
+    public Page<BookDTO> getFilteredBooks(BookFilter filter, Pageable pageable) {
+        return bookRepository.findAll(BookSpecification.withFilter(filter), pageable).map(mapper::mapToDTO);
     }
 
     @Override

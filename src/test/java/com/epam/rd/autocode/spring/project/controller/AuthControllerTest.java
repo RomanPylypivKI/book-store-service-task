@@ -67,12 +67,11 @@ public class AuthControllerTest {
         testRefreshToken = new RefreshToken();
         testRefreshToken.setToken("dummy-refresh-token");
 
-        // Налаштування поведінки моків для сервісів токенів
         when(jwtService.generateToken(any(User.class))).thenReturn("dummy-jwt-token");
-        when(jwtService.getJwtExpiration()).thenReturn(3600000L); // 1 година
+        when(jwtService.getJwtExpiration()).thenReturn(3600000L);
 
         when(refreshTokenService.createRefreshToken(any())).thenReturn(testRefreshToken);
-        when(refreshTokenService.getRefreshTokenExpiration()).thenReturn(86400000L); // 1 день
+        when(refreshTokenService.getRefreshTokenExpiration()).thenReturn(86400000L);
     }
 
     @Test
@@ -103,7 +102,7 @@ public class AuthControllerTest {
                         .param("password", "password123")
                 )
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/")) // Зазвичай після успішного логіну йде редірект на головну
+                .andExpect(redirectedUrl("/"))
                 .andExpect(cookie().exists("jwt_token"))
                 .andExpect(cookie().exists("refresh_jwt"));
     }
@@ -115,7 +114,7 @@ public class AuthControllerTest {
                 )
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/auth/login?logout"))
-                .andExpect(cookie().maxAge("jwt_token", 0)) // Перевіряємо, що кукі видаляються
+                .andExpect(cookie().maxAge("jwt_token", 0))
                 .andExpect(cookie().maxAge("refresh_jwt", 0));
 
         Mockito.verify(refreshTokenService).deleteByToken("dummy-refresh-token");

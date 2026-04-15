@@ -1,13 +1,15 @@
 package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.OrderFilter;
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -28,7 +30,7 @@ public class OrderController {
 
     @PreAuthorize("hasAuthority('order:read')")
     @GetMapping("cart")
-    public String viewCart(Authentication authentication, Model model){
+    public String viewCart(Authentication authentication, Model model) {
         OrderDTO cart = orderService.getCart(authentication.getName());
         model.addAttribute("cart", cart);
         return "orders/cart";
@@ -36,39 +38,39 @@ public class OrderController {
 
     @PreAuthorize("hasAuthority('order:write')")
     @PostMapping("/cart/add")
-    public  String addToCart(@RequestParam UUID bookId, Authentication authentication){
+    public String addToCart(@RequestParam UUID bookId, Authentication authentication) {
         log.info("Add book with id {} to cart", bookId);
         orderService.addBookToCart(authentication.getName(), bookId);
         log.info("Completed");
         return "redirect:/books";
     }
 
-
-
     @PreAuthorize("hasAuthority('order:read')")
     @GetMapping
     public String getOrders(
+            @ModelAttribute OrderFilter filter,
             @PageableDefault(size = 10, sort = "orderDate", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication,
             Model model
-            ){
+    ) {
         log.info("Get orders");
         boolean isClient = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch(role -> role.equals("ROLE_CLIENT"));
-        Page<OrderDTO> orderPage;
-        if (isClient){
-            orderPage = orderService.getOrdersByUser(authentication.getName(), pageable);
-        } else {
-            orderPage = orderService.getAllOrders(pageable);
+        if (isClient) {
+            filter.setUserEmail(authentication.getName());
         }
+        Page<OrderDTO> orderPage = orderService.getFilteredOrders(filter, pageable);
         model.addAttribute("orderPage", orderPage);
+        model.addAttribute("filter", filter);
+        model.addAttribute("statuses", OrderStatus.values());
+        model.addAttribute("isClient", isClient);
         return "orders/orders";
     }
 
     @PreAuthorize("hasAuthority('order:delete')")
     @PostMapping("/delete/{id}")
-        public String deleteOrder(@PathVariable UUID id) {
+    public String deleteOrder(@PathVariable UUID id) {
         orderService.deleteOrder(id);
         return "redirect:/orders";
     }
@@ -95,7 +97,7 @@ public class OrderController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('order:write', 'order:update') or @orderService.isOrderOwner(#id, principal.id)")
-    public String getOrderDetails(@PathVariable UUID id, Model model){
+    public String getOrderDetails(@PathVariable UUID id, Model model) {
         OrderDTO orderDTO = orderService.getById(id);
         model.addAttribute("order", orderDTO);
         return "orders/details";

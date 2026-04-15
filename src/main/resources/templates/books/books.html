@@ -13,6 +13,7 @@
         .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
         .btn-custom-green:hover { background-color: #1b5e20; color: white; }
         body { background-color: #f8f9fa; }
+        .filter-card { border-left: 3px solid #2e7d32; }
     </style>
 </head>
 <body>
@@ -21,34 +22,128 @@
 
 <div class="container mb-5">
 
-    <div class="row align-items-center mb-4 g-3">
-        <div class="col-md-3">
+    <div class="row align-items-center mb-3 g-3">
+        <div class="col-md-4">
             <h2 class="fw-bold text-custom-green mb-0" th:text="#{nav.catalog}">Каталог книг</h2>
         </div>
-
-        <div class="col-md-9 d-flex justify-content-md-end flex-wrap gap-2">
-            <form class="d-flex" th:action="@{/books}" method="get">
-                <input type="hidden" name="sort" th:value="${param.sort}">
-                <input class="form-control form-control-sm me-2" type="search" name="title" th:value="${currentTitle}" th:placeholder="#{book.search}" style="width: 200px;">
-                <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-search"></i></button>
-                <a th:if="${currentTitle != null and !currentTitle.isEmpty()}" th:href="@{/books}" class="btn btn-link text-danger btn-sm px-1"><i class="bi bi-x-circle-fill"></i></a>
-            </form>
-
+        <div class="col-md-8 d-flex justify-content-md-end gap-2">
+            <button class="btn btn-outline-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                <i class="bi bi-funnel me-1"></i><span th:text="#{filter.header}">Фільтри</span>
+            </button>
             <div class="dropdown">
                 <button class="btn btn-light btn-sm border dropdown-toggle" type="button" data-bs-toggle="dropdown">
                     <i class="bi bi-sort-down me-1"></i> <span th:text="#{book.sort}">Сортувати</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                    <li><a class="dropdown-item" th:href="@{/books(title=${currentTitle}, sort='price,asc')}" th:text="#{book.sort.price.asc}">Від найдешевших</a></li>
-                    <li><a class="dropdown-item" th:href="@{/books(title=${currentTitle}, sort='price,desc')}" th:text="#{book.sort.price.desc}">Від найдорожчих</a></li>
-                    <li><a class="dropdown-item" th:href="@{/books(title=${currentTitle}, sort='name,asc')}" th:text="#{book.sort.name}">За назвою (А-Я)</a></li>
-                    <li><a class="dropdown-item" th:href="@{/books(title=${currentTitle}, sort='publicationDate,desc')}" th:text="#{book.sort.new}">Спочатку нові</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('price,asc')" th:text="#{book.sort.price.asc}">Від найдешевших</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('price,desc')" th:text="#{book.sort.price.desc}">Від найдорожчих</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('name,asc')" th:text="#{book.sort.name}">За назвою (А-Я)</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('publicationDate,desc')" th:text="#{book.sort.new}">Спочатку нові</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('author,asc')" th:text="#{book.sort.author}">За автором (А-Я)</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('pages,asc')" th:text="#{book.sort.pages.asc}">За кількістю сторінок</a></li>
                 </ul>
             </div>
-
             <a sec:authorize="hasAuthority('book:write')" th:href="@{/books/new}" class="btn btn-custom-green btn-sm fw-bold">
                 <i class="bi bi-plus-lg"></i> <span th:text="#{book.add}">Додати книгу</span>
             </a>
+        </div>
+    </div>
+
+    <div class="collapse mb-4" id="filterPanel"
+         th:classappend="${(filter.name != null and !filter.name.isEmpty()) or
+                           (filter.genre != null and !filter.genre.isEmpty()) or
+                           (filter.author != null and !filter.author.isEmpty()) or
+                           filter.ageGroup != null or filter.language != null or
+                           filter.minPrice != null or filter.maxPrice != null or
+                           filter.publicationDateFrom != null or filter.publicationDateTo != null or
+                           filter.minPages != null or filter.maxPages != null ? 'show' : ''}">
+        <div class="card shadow-sm border-0 rounded-4 filter-card p-3">
+            <form id="filterForm" th:action="@{/books}" method="get">
+                <input type="hidden" name="page" id="pageInput" value="0">
+                <input type="hidden" name="sort" id="sortInput" th:value="${param.sort}">
+                <input type="hidden" name="size" th:value="${bookPage.size}">
+
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{book.field.name}">Назва</label>
+                        <input class="form-control form-control-sm" type="text" name="name"
+                               th:value="${filter.name}" th:placeholder="#{book.field.name}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{book.field.genre}">Жанр</label>
+                        <input class="form-control form-control-sm" type="text" name="genre"
+                               th:value="${filter.genre}" th:placeholder="#{book.field.genre}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{book.field.author}">Автор</label>
+                        <input class="form-control form-control-sm" type="text" name="author"
+                               th:value="${filter.author}" th:placeholder="#{book.field.author}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{book.field.lang}">Мова</label>
+                        <select class="form-select form-select-sm" name="language">
+                            <option value="" th:text="#{filter.language.all}">Всі мови</option>
+                            <option th:each="lang : ${languages}"
+                                    th:value="${lang.name()}"
+                                    th:text="#{'enum.language.' + ${lang.name()}}"
+                                    th:selected="${filter.language == lang}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{book.field.age}">Вікова група</label>
+                        <select class="form-select form-select-sm" name="ageGroup">
+                            <option value="" th:text="#{filter.ageGroup.all}">Всі групи</option>
+                            <option th:each="ag : ${ageGroups}"
+                                    th:value="${ag.name()}"
+                                    th:text="#{'enum.agegroup.' + ${ag.name()}}"
+                                    th:selected="${filter.ageGroup == ag}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.minPrice}">Ціна від</label>
+                        <input class="form-control form-control-sm" type="number" name="minPrice"
+                               min="0" step="0.01" th:value="${filter.minPrice}" placeholder="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.maxPrice}">Ціна до</label>
+                        <input class="form-control form-control-sm" type="number" name="maxPrice"
+                               min="0" step="0.01" th:value="${filter.maxPrice}" placeholder="∞">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.dateFrom}">Дата публікації від</label>
+                        <input class="form-control form-control-sm" type="date" name="publicationDateFrom"
+                               th:value="${filter.publicationDateFrom}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.dateTo}">Дата публікації до</label>
+                        <input class="form-control form-control-sm" type="date" name="publicationDateTo"
+                               th:value="${filter.publicationDateTo}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.minPages}">Сторінок від</label>
+                        <input class="form-control form-control-sm" type="number" name="minPages"
+                               min="1" th:value="${filter.minPages}" placeholder="1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" th:text="#{filter.maxPages}">Сторінок до</label>
+                        <input class="form-control form-control-sm" type="number" name="maxPages"
+                               min="1" th:value="${filter.maxPages}" placeholder="∞">
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 mt-1">
+                        <button type="submit" class="btn btn-custom-green btn-sm px-4">
+                            <i class="bi bi-search me-1"></i><span th:text="#{filter.apply}">Застосувати</span>
+                        </button>
+                        <a th:href="@{/books}" class="btn btn-outline-secondary btn-sm px-3">
+                            <i class="bi bi-x-circle me-1"></i><span th:text="#{filter.clear}">Скинути</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -61,10 +156,10 @@
                          class="card-img-top"
                          alt="Обкладинка книги"
                          style="height: 250px; object-fit: cover; width: 100%;">
-
                     <div th:unless="${book.imageUrl != null and !book.imageUrl.isEmpty()}"
                          class="d-flex justify-content-center align-items-center"
-                         style="height: 250px; background-color: #d1e7dd;"> <i class="bi bi-book text-success" style="font-size: 5rem;"></i>
+                         style="height: 250px; background-color: #d1e7dd;">
+                        <i class="bi bi-book text-success" style="font-size: 5rem;"></i>
                     </div>
                 </div>
                 <div class="card-body d-flex flex-column">
@@ -75,14 +170,12 @@
                     <h4 class="text-custom-green mt-auto fw-bold"><span th:text="${book.price}">100</span> ₴</h4>
 
                     <div class="d-flex justify-content-between mt-3 gap-2">
-
                         <form th:action="@{/orders/cart/add}" method="post" class="w-100">
                             <input type="hidden" name="bookId" th:value="${book.id}" />
                             <button type="submit" class="btn btn-outline-success btn-sm w-100">
                                 <i class="bi bi-cart-plus me-1"></i><span th:text="#{book.buy}">Купити</span>
                             </button>
                         </form>
-
                         <a sec:authorize="hasAuthority('book:update')" th:href="@{/books/edit(id=${book.id})}" class="btn btn-warning btn-sm text-white"><i class="bi bi-pencil"></i></a>
                         <form sec:authorize="hasAuthority('book:delete')" th:action="@{/books/delete/{book}(book=${book.name})}" method="post" onsubmit="return confirm('Ви впевнені?');">
                             <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
@@ -101,18 +194,18 @@
     <nav th:if="${bookPage.totalPages > 1}" class="mt-5" aria-label="Page navigation">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${bookPage.first} ? 'disabled'">
-                <a class="page-link text-custom-green" th:href="@{/books(page=${bookPage.number - 1}, title=${currentTitle}, sort=${param.sort})}" tabindex="-1" th:text="#{page.previous}">Попередня</a>
+                <a class="page-link text-custom-green" href="#"
+                   th:onclick="|goToPage(${bookPage.number - 1})|" th:text="#{page.previous}">Попередня</a>
             </li>
-
             <li class="page-item" th:each="i : ${#numbers.sequence(0, bookPage.totalPages - 1)}"
                 th:classappend="${bookPage.number == i} ? 'active'">
                 <a class="page-link bg-custom-green border-success text-white" th:if="${bookPage.number == i}" th:text="${i + 1}">1</a>
                 <a class="page-link text-custom-green" th:unless="${bookPage.number == i}"
-                   th:href="@{/books(page=${i}, title=${currentTitle}, sort=${param.sort})}" th:text="${i + 1}">2</a>
+                   href="#" th:onclick="|goToPage(${i})|" th:text="${i + 1}">2</a>
             </li>
-
             <li class="page-item" th:classappend="${bookPage.last} ? 'disabled'">
-                <a class="page-link text-custom-green" th:href="@{/books(page=${bookPage.number + 1}, title=${currentTitle}, sort=${param.sort})}" th:text="#{page.next}">Наступна</a>
+                <a class="page-link text-custom-green" href="#"
+                   th:onclick="|goToPage(${bookPage.number + 1})|" th:text="#{page.next}">Наступна</a>
             </li>
         </ul>
     </nav>
@@ -120,5 +213,16 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function goToPage(page) {
+        document.getElementById('pageInput').value = page;
+        document.getElementById('filterForm').submit();
+    }
+    function sortBy(sort) {
+        document.getElementById('sortInput').value = sort;
+        document.getElementById('pageInput').value = 0;
+        document.getElementById('filterForm').submit();
+    }
+</script>
 </body>
 </html>

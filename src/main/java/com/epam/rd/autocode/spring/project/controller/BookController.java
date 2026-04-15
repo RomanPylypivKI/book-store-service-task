@@ -1,6 +1,9 @@
 package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.BookFilter;
+import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,27 +31,22 @@ public class BookController {
     @PreAuthorize("hasAuthority('book:read')")
     @GetMapping
     public String getBooks(
-            @RequestParam(required = false) String title,
+            @ModelAttribute BookFilter filter,
             @PageableDefault(size = 8, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
             Model model
-    ){
-        log.info("Get books");
-        Page<BookDTO> books;
-        if(title != null && !title.isEmpty()){
-            log.info("Gets all {} books", title);
-            books = bookService.getBookByName(title, pageable);
-        } else {
-            log.info("Get all books");
-            books = bookService.getAllBooks(pageable);
-        }
+    ) {
+        log.info("Get books with filter");
+        Page<BookDTO> books = bookService.getFilteredBooks(filter, pageable);
         model.addAttribute("bookPage", books);
-        model.addAttribute("currentTitle", title);
+        model.addAttribute("filter", filter);
+        model.addAttribute("languages", Language.values());
+        model.addAttribute("ageGroups", AgeGroup.values());
         return "books/books";
     }
 
     @PreAuthorize("hasAuthority('book:write')")
     @GetMapping("/new")
-    public String showAddForm(Model model){
+    public String showAddForm(Model model) {
         log.info("Create a new book");
         model.addAttribute("bookDTO", new BookDTO());
         return "books/book-form";
@@ -56,7 +54,7 @@ public class BookController {
 
     @PreAuthorize("hasAuthority('book:update')")
     @GetMapping("/edit")
-    public String showEditForm(@RequestParam UUID id, Model model){
+    public String showEditForm(@RequestParam UUID id, Model model) {
         log.info("Start update a book");
         BookDTO book = bookService.getBookById(id);
         model.addAttribute("bookDTO", book);
@@ -65,11 +63,11 @@ public class BookController {
 
     @PreAuthorize("hasAnyAuthority('book:write', 'book:update')")
     @PostMapping("/save")
-    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult){
-        if (bindingResult.hasErrors()){
+    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
             return "books/book-form";
         }
-        if (bookDTO.getId() == null){
+        if (bookDTO.getId() == null) {
             bookService.addBook(bookDTO);
             log.info("Created a new book");
         } else {
@@ -81,7 +79,7 @@ public class BookController {
 
     @PreAuthorize("hasAuthority('book:delete')")
     @PostMapping("/delete/{title}")
-    public String deleteBookByName(@PathVariable String title){
+    public String deleteBookByName(@PathVariable String title) {
         log.info("Delete a book: {}", title);
         bookService.deleteBookByName(title);
         log.info("Deleted a book: {}", title);
@@ -89,7 +87,7 @@ public class BookController {
     }
 
     @GetMapping("/{id}")
-    public String getBookDetails(@PathVariable UUID id, Model model){
+    public String getBookDetails(@PathVariable UUID id, Model model) {
         BookDTO book = bookService.getBookById(id);
         model.addAttribute("book", book);
         return "books/details";

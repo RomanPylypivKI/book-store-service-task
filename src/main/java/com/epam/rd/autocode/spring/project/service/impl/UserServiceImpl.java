@@ -1,11 +1,13 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.UserDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.UserFilter;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.repo.spec.UserSpecification;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.service.mappers.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +62,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Page<UserDTO> getFilteredUsers(UserFilter filter, Pageable pageable) {
+        log.info("Get filtered users");
+        return userRepository.findAll(UserSpecification.withFilter(filter), pageable).map(mapper::mapToDTO);
+    }
+
+    @Override
     @Transactional
     public UserDTO updateById(UUID id, UserDTO userDTO) {
         User user = userRepository.findById(id)
@@ -106,6 +114,7 @@ public class UserServiceImpl implements UserService {
         if(user.isPresent()){
             throw new AlreadyExistException("error.email.taken");
         }
+        userDTO.setPassword(passwordEncoder.encode(userDTO.getPassword()));
         return mapper.mapToDTO(userRepository.save(mapper.mapToEntity(userDTO)));
     }
 }

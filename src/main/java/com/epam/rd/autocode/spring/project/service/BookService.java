@@ -1,10 +1,10 @@
 package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.BookFilter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface BookService {
@@ -14,6 +14,8 @@ public interface BookService {
     BookDTO getBookById(UUID id);
 
     Page<BookDTO> getBookByName(String name, Pageable pageable);
+
+    Page<BookDTO> getFilteredBooks(BookFilter filter, Pageable pageable);
 
     BookDTO updateBookById(UUID id, BookDTO book);
 

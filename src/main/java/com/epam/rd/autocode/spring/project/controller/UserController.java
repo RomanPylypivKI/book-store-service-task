@@ -1,6 +1,8 @@
 package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.UserDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.UserFilter;
+import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +30,13 @@ public class UserController {
     @PreAuthorize("hasAuthority('user:read')")
     @GetMapping
     public String getAllUsers(Model model,
+                              @ModelAttribute UserFilter filter,
                               @PageableDefault(size = 10) Pageable pageable) {
-        log.info("Get all users");
-        Page<UserDTO> userPage = userService.getAllUsers(pageable);
+        log.info("Get all users with filter");
+        Page<UserDTO> userPage = userService.getFilteredUsers(filter, pageable);
         model.addAttribute("userPage", userPage);
+        model.addAttribute("filter", filter);
+        model.addAttribute("roles", Role.values());
         return "users/users";
     }
 
@@ -77,7 +82,7 @@ public class UserController {
 
     @PreAuthorize("hasAuthority('user:write')")
     @GetMapping("/add")
-    public String showAddForm(Model model){
+    public String showAddForm(Model model) {
         model.addAttribute("user", new UserDTO());
         return "users/add";
     }
@@ -86,13 +91,13 @@ public class UserController {
     @PostMapping("/add")
     public String addUser(@Valid @ModelAttribute("user") UserDTO userDTO,
                           BindingResult bindingResult,
-                          Model model){
+                          Model model) {
         log.info("Add new user");
-        if (bindingResult.hasErrors()){
+        if (bindingResult.hasErrors()) {
             log.warn("Error");
             return "users/add";
         }
-        try{
+        try {
             userService.addUser(userDTO);
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());

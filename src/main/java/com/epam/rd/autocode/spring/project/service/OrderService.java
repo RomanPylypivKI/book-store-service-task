@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.OrderFilter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -14,6 +15,7 @@ public interface OrderService {
     OrderDTO getById(UUID id);
     Page<OrderDTO> getOrdersByUser(String email, Pageable pageable);
     Page<OrderDTO> getAllOrders(Pageable pageable);
+    Page<OrderDTO> getFilteredOrders(OrderFilter filter, Pageable pageable);
 
     OrderDTO addOrder(OrderDTO order, String email);
     void cancelOrder(UUID id);

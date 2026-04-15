@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
+import com.epam.rd.autocode.spring.project.dto.filter.OrderFilter;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.model.BookItem;
@@ -8,6 +9,7 @@ import com.epam.rd.autocode.spring.project.model.Order;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import com.epam.rd.autocode.spring.project.repo.*;
+import com.epam.rd.autocode.spring.project.repo.spec.OrderSpecification;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.mappers.OrderMapper;
 import lombok.RequiredArgsConstructor;
@@ -110,6 +112,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Page<OrderDTO> getAllOrders(Pageable pageable){
         return orderRepository.findAll(pageable).map(mapper::mapToDTO);
+    }
+
+    @Override
+    public Page<OrderDTO> getFilteredOrders(OrderFilter filter, Pageable pageable) {
+        return orderRepository.findAll(OrderSpecification.withFilter(filter), pageable).map(mapper::mapToDTO);
     }
 
     @Override

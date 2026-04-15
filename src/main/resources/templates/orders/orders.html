@@ -13,6 +13,7 @@
         .btn-custom-green { background-color: #2e7d32; color: white; border: none; }
         .btn-custom-green:hover { background-color: #1b5e20; color: white; }
         body { background-color: #f8f9fa; }
+        .filter-card { border-left: 3px solid #2e7d32; }
     </style>
 </head>
 <body>
@@ -20,9 +21,89 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container mt-5 mb-5">
-    <h2 class="fw-bold text-custom-green mb-4">
-        <i class="bi bi-clock-history me-2"></i><span th:text="#{order.history.header}">Історія замовлень</span>
-    </h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold text-custom-green mb-0">
+            <i class="bi bi-clock-history me-2"></i><span th:text="#{order.history.header}">Історія замовлень</span>
+        </h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                <i class="bi bi-funnel me-1"></i><span th:text="#{filter.header}">Фільтри</span>
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-sort-down me-1"></i><span th:text="#{order.sort}">Сортувати</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('orderDate,desc')" th:text="#{order.sort.date.desc}">Спочатку нові</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('orderDate,asc')" th:text="#{order.sort.date.asc}">Спочатку старі</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('price,asc')" th:text="#{order.sort.price.asc}">Ціна: від низького</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('price,desc')" th:text="#{order.sort.price.desc}">Ціна: від високого</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="sortBy('status,asc')" th:text="#{order.sort.status}">За статусом</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="collapse mb-4" id="filterPanel"
+         th:classappend="${(filter.userEmail != null and !filter.userEmail.isEmpty() and !isClient) or
+                           filter.status != null or
+                           filter.minPrice != null or filter.maxPrice != null or
+                           filter.orderDateFrom != null or filter.orderDateTo != null ? 'show' : ''}">
+        <div class="card shadow-sm border-0 rounded-4 filter-card p-3">
+            <form id="filterForm" th:action="@{/orders}" method="get">
+                <input type="hidden" name="page" id="pageInput" value="0">
+                <input type="hidden" name="sort" id="sortInput" th:value="${param.sort}">
+                <input type="hidden" name="size" th:value="${orderPage.size}">
+
+                <div class="row g-2">
+                    <div class="col-md-4" th:if="${!isClient}">
+                        <label class="form-label small fw-semibold" th:text="#{filter.userEmail}">Email користувача</label>
+                        <input class="form-control form-control-sm" type="text" name="userEmail"
+                               th:value="${filter.userEmail}" th:placeholder="#{filter.userEmail}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{filter.status}">Статус</label>
+                        <select class="form-select form-select-sm" name="status">
+                            <option value="" th:text="#{filter.status.all}">Всі статуси</option>
+                            <option th:each="s : ${statuses}"
+                                    th:value="${s.name()}"
+                                    th:text="#{'order.status.' + ${s.name()}}"
+                                    th:selected="${filter.status == s}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{filter.minPrice}">Сума від</label>
+                        <input class="form-control form-control-sm" type="number" name="minPrice"
+                               min="0" step="0.01" th:value="${filter.minPrice}" placeholder="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{filter.maxPrice}">Сума до</label>
+                        <input class="form-control form-control-sm" type="number" name="maxPrice"
+                               min="0" step="0.01" th:value="${filter.maxPrice}" placeholder="∞">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{filter.orderDateFrom}">Дата замовлення від</label>
+                        <input class="form-control form-control-sm" type="date" name="orderDateFrom"
+                               th:value="${filter.orderDateFrom}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" th:text="#{filter.orderDateTo}">Дата замовлення до</label>
+                        <input class="form-control form-control-sm" type="date" name="orderDateTo"
+                               th:value="${filter.orderDateTo}">
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-1">
+                        <button type="submit" class="btn btn-custom-green btn-sm px-4">
+                            <i class="bi bi-search me-1"></i><span th:text="#{filter.apply}">Застосувати</span>
+                        </button>
+                        <a th:href="@{/orders}" class="btn btn-outline-secondary btn-sm px-3">
+                            <i class="bi bi-x-circle me-1"></i><span th:text="#{filter.clear}">Скинути</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div th:if="${orderPage.isEmpty()}" class="card shadow-sm border-0 rounded-4 text-center py-5">
         <div class="card-body">
@@ -66,6 +147,7 @@
                     </td>
                     <td class="fw-bold text-custom-green">
                         <span th:text="${#numbers.formatDecimal(order.price, 1, 'WHITESPACE', 2, 'POINT')}">1200.00</span> ₴
+                    </td>
                     <td>
                         <a th:href="@{/orders/{id}(id=${order.id})}"
                            class="btn btn-outline-success btn-sm rounded-circle shadow-sm">
@@ -81,20 +163,33 @@
     <nav th:if="${orderPage.totalPages > 1}" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
-                <a class="page-link text-custom-green" th:href="@{/orders(page=${orderPage.number - 1})}" th:text="#{page.previous}">Попередня</a>
+                <a class="page-link text-custom-green" href="#"
+                   th:onclick="|goToPage(${orderPage.number - 1})|" th:text="#{page.previous}">Попередня</a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}"
                 th:classappend="${orderPage.number == i} ? 'active'">
                 <a class="page-link" th:classappend="${orderPage.number == i} ? 'bg-custom-green border-success text-white' : 'text-custom-green'"
-                   th:href="@{/orders(page=${i})}" th:text="${i + 1}">1</a>
+                   href="#" th:onclick="|goToPage(${i})|" th:text="${i + 1}">1</a>
             </li>
             <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
-                <a class="page-link text-custom-green" th:href="@{/orders(page=${orderPage.number + 1})}" th:text="#{page.next}">Наступна</a>
+                <a class="page-link text-custom-green" href="#"
+                   th:onclick="|goToPage(${orderPage.number + 1})|" th:text="#{page.next}">Наступна</a>
             </li>
         </ul>
     </nav>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function goToPage(page) {
+        document.getElementById('pageInput').value = page;
+        document.getElementById('filterForm').submit();
+    }
+    function sortBy(sort) {
+        document.getElementById('sortInput').value = sort;
+        document.getElementById('pageInput').value = 0;
+        document.getElementById('filterForm').submit();
+    }
+</script>
 </body>
 </html>
