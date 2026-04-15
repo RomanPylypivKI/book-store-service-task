@@ -25,8 +25,18 @@
             <div class="mb-4">
                 <a th:href="@{/orders}" class="text-decoration-none text-custom-green fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i>
-                    <span th:text="#{cart.back.to.shop}">Назад до списку</span>
+                    <span th:text="#{order.back.list}">Назад до списку</span>
                 </a>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${message}" class="alert alert-success rounded-3 mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="#{${message}}">Успішно</span>
+            </div>
+            <div th:if="${error}" class="alert alert-danger rounded-3 mb-3">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="#{${error}}">Помилка</span>
             </div>
 
             <div class="card shadow-sm p-4">
@@ -38,17 +48,22 @@
                         </h3>
                         <div class="d-flex align-items-center">
                             <i class="bi bi-calendar3 me-2 text-muted"></i>
-                            <span th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">Дата</span>
+                            <span th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm') : '-'}">Дата</span>
                         </div>
                     </div>
                     <div class="text-end">
                         <span class="badge rounded-pill px-3 py-2"
-                              th:classappend="${order.status.name() == 'PAID' ? 'bg-info' :
-                                               (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
-                              th:text="${order.status}">Статус</span>
+                              th:classappend="${
+                                order.status.name() == 'COMPLETED' ? 'bg-success' :
+                                (order.status.name() == 'PAID' ? 'bg-info' :
+                                (order.status.name() == 'SHIPPED' ? 'bg-warning text-dark' :
+                                (order.status.name() == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')))
+                              }"
+                              th:text="#{'order.status.' + ${order.status}}">Статус</span>
                     </div>
                 </div>
 
+                <!-- Customer info block — only for ADMIN/EMPLOYEE -->
                 <div class="mb-4 p-3 bg-light rounded-3" sec:authorize="hasAnyAuthority('user:write', 'user:update')">
                     <h5 class="fw-bold mb-3">
                         <i class="bi bi-person-badge me-2 text-custom-green"></i>
@@ -64,6 +79,28 @@
                             <strong th:text="${order.userEmail}">user@example.com</strong>
                         </div>
                     </div>
+                </div>
+
+                <!-- Status change block — only for ADMIN/EMPLOYEE, blocked when CANCELLED -->
+                <div class="mb-4 p-3 border rounded-3" th:if="${canManage and order.status.name() != 'CANCELLED'}">
+                    <h6 class="fw-bold mb-3 text-custom-green">
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        <span th:text="#{order.status.change}">Змінити статус</span>
+                    </h6>
+                    <form th:action="@{/orders/updateStatus/{id}(id=${order.id})}" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+                        <select name="status" class="form-select form-select-sm" style="max-width: 200px;">
+                            <option th:each="s : ${statuses}"
+                                    th:if="${s.name() != 'CART' and s.name() != 'CANCELLED'}"
+                                    th:value="${s.name()}"
+                                    th:text="#{'order.status.' + ${s.name()}}"
+                                    th:selected="${order.status == s}">
+                            </option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-custom-green rounded-pill px-3">
+                            <i class="bi bi-check2 me-1"></i>
+                            <span th:text="#{order.status.apply}">Застосувати</span>
+                        </button>
+                    </form>
                 </div>
 
                 <div class="table-responsive">
@@ -100,14 +137,31 @@
                     </div>
                 </div>
 
-                <div class="mt-5 d-flex justify-content-between" th:if="${order.status.name() != 'CANCELLED'}">
-                    <form th:action="@{/orders/cancel/{id}(id=${order.id})}" method="post">
-                        <button type="submit" class="btn btn-link text-danger text-decoration-none p-0"
-                                onclick="return confirm('Ви впевнені, що хочете скасувати це замовлення?')">
-                            <i class="bi bi-trash me-1"></i>
-                            <span th:text="#{order.action.cancel}">Скасувати замовлення</span>
-                        </button>
-                    </form>
+                <!-- Cancel buttons -->
+                <div class="mt-5 d-flex justify-content-between flex-wrap gap-2">
+
+                    <!-- CLIENT: can cancel only PAID orders -->
+                    <div th:if="${isClient and order.status.name() == 'PAID'}">
+                        <form th:action="@{/orders/cancel/{id}(id=${order.id})}" method="post">
+                            <button type="submit" class="btn btn-link text-danger text-decoration-none p-0"
+                                    th:onclick="'return confirm(\'' + #{order.cancel.confirm} + '\');'">
+                                <i class="bi bi-trash me-1"></i>
+                                <span th:text="#{order.action.cancel}">Скасувати замовлення</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- ADMIN/EMPLOYEE: can cancel PAID or SHIPPED orders -->
+                    <div th:if="${canManage and (order.status.name() == 'PAID' or order.status.name() == 'SHIPPED')}">
+                        <form th:action="@{/orders/cancelManage/{id}(id=${order.id})}" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                                    th:onclick="'return confirm(\'' + #{order.cancel.confirm} + '\');'">
+                                <i class="bi bi-x-circle me-1"></i>
+                                <span th:text="#{order.action.cancel}">Скасувати замовлення</span>
+                            </button>
+                        </form>
+                    </div>
+
                 </div>
             </div>
         </div>

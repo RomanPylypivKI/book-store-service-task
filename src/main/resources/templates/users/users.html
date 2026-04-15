@@ -42,7 +42,8 @@
                     <li><a class="dropdown-item" href="#" onclick="sortBy('role,asc')" th:text="#{user.sort.role}">За роллю</a></li>
                 </ul>
             </div>
-            <a th:href="@{/users/add}" class="btn btn-custom-green btn-sm rounded-pill px-4 shadow-sm">
+            <a th:href="@{/users/add}" sec:authorize="hasAuthority('user:write') or hasAuthority('user:update')"
+               class="btn btn-custom-green btn-sm rounded-pill px-4 shadow-sm">
                 <i class="bi bi-person-plus me-2"></i><span th:text="#{user.add.header}">Додати</span>
             </a>
         </div>
@@ -141,8 +142,21 @@
                             <a th:href="@{/users/edit/{id}(id=${user.id})}" class="btn btn-sm btn-outline-success rounded-circle">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <form th:action="@{/users/delete/{id}(id=${user.id})}" method="post"
-                                  onsubmit="return confirm('Ви впевнені?');" style="display:inline;">
+                            <!-- ADMIN: can delete anyone -->
+                            <form sec:authorize="hasAuthority('user:delete')"
+                                  th:action="@{/users/delete/{id}(id=${user.id})}" method="post"
+                                  th:onsubmit="'return confirm(\'' + #{user.delete.confirm} + '\');'"
+                                  style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            <!-- EMPLOYEE: can only delete CLIENT users -->
+                            <form sec:authorize="hasAuthority('user:update') and !hasAuthority('user:delete')"
+                                  th:if="${user.role.name() == 'CLIENT'}"
+                                  th:action="@{/users/delete/{id}(id=${user.id})}" method="post"
+                                  th:onsubmit="'return confirm(\'' + #{user.delete.confirm} + '\');'"
+                                  style="display:inline;">
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle">
                                     <i class="bi bi-trash"></i>
                                 </button>

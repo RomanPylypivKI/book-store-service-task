@@ -41,19 +41,20 @@
                 <form th:action="@{/users/update/{id}(id=${user.id})}" th:object="${user}" method="post">
 
                     <input type="hidden" th:field="*{id}">
-                    <input type="hidden" th:field="*{balance}">
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" th:text="#{user.field.role}">Роль</label>
 
-                        <div sec:authorize="hasAuthority('user:write')">
-                            <select th:field="*{role}" class="form-select rounded-pill">
+                        <div th:if="${isAdmin}">
+                            <select th:field="*{role}" class="form-select rounded-pill"
+                                    th:classappend="${#fields.hasErrors('role')} ? 'is-invalid' : ''">
                                 <option th:each="role : ${T(com.epam.rd.autocode.spring.project.model.enums.Role).values()}"
                                         th:value="${role}" th:text="${role}">USER</option>
                             </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
                         </div>
 
-                        <div sec:authorize="!hasAuthority('user:write')">
+                        <div th:unless="${isAdmin}">
                             <input type="text" class="form-control rounded-pill bg-light" th:value="${user.role}" readonly>
                             <input type="hidden" th:field="*{role}">
                         </div>
@@ -62,56 +63,88 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold" th:text="#{user.field.name}">Ім'я</label>
                         <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
-                                    <i class="bi bi-person"></i>
-                                </span>
-                            <input type="text" th:field="*{name}" class="form-control border-start-0 rounded-end-pill"
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" th:field="*{name}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
                                    th:placeholder="#{user.placeholder.name}">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
                         </div>
-                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Помилка</div>
+                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" th:text="#{user.field.email}">Email</label>
                         <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
-                                    <i class="bi bi-envelope"></i>
-                                </span>
-                            <input type="email" th:field="*{email}" class="form-control border-start-0 rounded-end-pill"
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input type="email" th:field="*{email}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
                                    placeholder="example@mail.com">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                         </div>
-                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Помилка</div>
+                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" th:text="#{user.field.phone}">Телефон</label>
                         <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
-                                    <i class="bi bi-telephone"></i>
-                                </span>
-                            <input type="text" th:field="*{phone}" class="form-control border-start-0 rounded-end-pill"
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            <input type="text" th:field="*{phone}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''"
                                    placeholder="+380...">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
                         </div>
+                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" th:text="#{user.field.birthdate}">Дата народження</label>
                         <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
-                                    <i class="bi bi-calendar-event"></i>
-                                </span>
-                            <input type="date" th:field="*{birthDate}" class="form-control border-start-0 rounded-end-pill">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            <input type="date" th:field="*{birthDate}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
                         </div>
+                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
+                    </div>
+
+                    <!-- Balance field: only visible and editable for ADMIN -->
+                    <div class="mb-3" th:if="${isAdmin}">
+                        <label class="form-label fw-semibold" th:text="#{user.field.balance}">Баланс</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-wallet2"></i>
+                            </span>
+                            <input type="number" step="0.01" min="0" th:field="*{balance}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('balance')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('balance')}" th:errors="*{balance}"></div>
+                        </div>
+                        <div class="text-danger small mt-1 ms-2" th:if="${#fields.hasErrors('balance')}" th:errors="*{balance}"></div>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold" th:text="#{user.password.hint}">Пароль</label>
                         <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
-                                    <i class="bi bi-shield-lock"></i>
-                                </span>
-                            <input type="password" th:field="*{password}" class="form-control border-start-0 rounded-end-pill"
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted">
+                                <i class="bi bi-shield-lock"></i>
+                            </span>
+                            <input type="password" th:field="*{password}"
+                                   class="form-control border-start-0 rounded-end-pill"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
                                    th:placeholder="#{user.password.hint}">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                         </div>
                         <small class="text-muted ms-2" th:text="#{user.password.instruction}">
                             Залиште порожнім, щоб не змінювати

@@ -97,22 +97,68 @@ public class OrderController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('order:write', 'order:update') or @orderService.isOrderOwner(#id, principal.id)")
-    public String getOrderDetails(@PathVariable UUID id, Model model) {
+    public String getOrderDetails(@PathVariable UUID id, Model model, Authentication authentication) {
         OrderDTO orderDTO = orderService.getById(id);
         model.addAttribute("order", orderDTO);
+
+        boolean isClient = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> a.equals("ROLE_CLIENT"));
+        boolean canManage = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> a.equals("user:write") || a.equals("user:update"));
+
+        model.addAttribute("isClient", isClient);
+        model.addAttribute("canManage", canManage);
+        model.addAttribute("statuses", OrderStatus.values());
         return "orders/details";
     }
 
+    /**
+     * Cancel by CLIENT — blocked when SHIPPED.
+     */
     @PostMapping("/cancel/{id}")
-    @PreAuthorize("hasAnyAuthority('user:write', 'user:update') or @orderService.isOrderOwner(#id, principal.id)")
-    public String cancelOrder(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
+    @PreAuthorize("@orderService.isOrderOwner(#id, principal.id)")
+    public String cancelOrderAsClient(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.cancelOrderAsClient(id);
+            redirectAttributes.addFlashAttribute("message", "order.cancel.success");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
+    /**
+     * Cancel by ADMIN or EMPLOYEE — blocked only for CANCELLED/COMPLETED.
+     */
+    @PostMapping("/cancelManage/{id}")
+    @PreAuthorize("hasAnyAuthority('user:write', 'user:update')")
+    public String cancelOrderAsManager(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
         try {
             orderService.cancelOrder(id);
-            redirectAttributes.addFlashAttribute("message", "Замовлення успішно скасовано.");
+            redirectAttributes.addFlashAttribute("message", "order.cancel.success");
         } catch (IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("error", "Це замовлення вже неможливо скасувати.");
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/orders";
+        return "redirect:/orders/" + id;
+    }
+
+    /**
+     * Update status by ADMIN or EMPLOYEE — blocked for CANCELLED orders.
+     */
+    @PostMapping("/updateStatus/{id}")
+    @PreAuthorize("hasAnyAuthority('user:write', 'user:update')")
+    public String updateOrderStatus(@PathVariable UUID id,
+                                    @RequestParam OrderStatus status,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            orderService.updateOrderStatus(id, status);
+            redirectAttributes.addFlashAttribute("message", "order.status.updated");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
     }
 
     @PreAuthorize("hasAuthority('order:write')")

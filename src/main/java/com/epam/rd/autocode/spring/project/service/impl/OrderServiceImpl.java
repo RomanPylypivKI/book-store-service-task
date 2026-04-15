@@ -98,19 +98,58 @@ public class OrderServiceImpl implements OrderService {
         return mapper.mapToDTO(orderRepository.save(order));
     }
 
+    /**
+     * Cancel order by ADMIN or EMPLOYEE — blocked only for CANCELLED or COMPLETED.
+     * Refunds balance for PAID or SHIPPED orders.
+     */
     @Override
+    @Transactional
     public void cancelOrder(UUID id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("error.order.notfound"));
         if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.COMPLETED) {
-            throw new IllegalStateException("It is not possible to cancel the order in its current status.і");
+            throw new IllegalStateException("error.order.cancel.impossible");
         }
+        refundIfPaid(order);
         order.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(order);
     }
 
+    /**
+     * Cancel order by CLIENT — blocked for SHIPPED, COMPLETED or already CANCELLED.
+     */
     @Override
-    public Page<OrderDTO> getAllOrders(Pageable pageable){
+    @Transactional
+    public void cancelOrderAsClient(UUID id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("error.order.notfound"));
+        if (order.getStatus() == OrderStatus.SHIPPED
+                || order.getStatus() == OrderStatus.COMPLETED
+                || order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("error.order.cancel.shipped");
+        }
+        refundIfPaid(order);
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+    }
+
+    /**
+     * Update order status by ADMIN or EMPLOYEE — blocked for CANCELLED orders.
+     */
+    @Override
+    @Transactional
+    public void updateOrderStatus(UUID id, OrderStatus newStatus) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("error.order.notfound"));
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("error.order.status.cancelled");
+        }
+        order.setStatus(newStatus);
+        orderRepository.save(order);
+    }
+
+    @Override
+    public Page<OrderDTO> getAllOrders(Pageable pageable) {
         return orderRepository.findAll(pageable).map(mapper::mapToDTO);
     }
 
@@ -176,6 +215,22 @@ public class OrderServiceImpl implements OrderService {
             orderRepository.save(cart);
         } else {
             removeBookFromCart(email, bookId);
+        }
+    }
+
+    @Override
+    public boolean isOrderOwner(UUID orderId, UUID userId) {
+        return orderRepository.findById(orderId)
+                .map(order -> order.getUser().getId().equals(userId))
+                .orElse(false);
+    }
+
+    private void refundIfPaid(Order order) {
+        if (order.getStatus() == OrderStatus.PAID || order.getStatus() == OrderStatus.SHIPPED) {
+            User user = order.getUser();
+            BigDecimal balance = user.getBalance() != null ? user.getBalance() : BigDecimal.ZERO;
+            user.setBalance(balance.add(order.getPrice()));
+            userRepository.save(user);
         }
     }
 

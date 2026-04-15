@@ -83,6 +83,10 @@ public class UserServiceImpl implements UserService {
                 user.setRole(userDTO.getRole());
                 log.info("Completed");
             }
+            if (userDTO.getBalance() != null) {
+                log.info("Admin updating balance");
+                user.setBalance(userDTO.getBalance());
+            }
         }
         user.setName(userDTO.getName());
         user.setEmail(userDTO.getEmail());
