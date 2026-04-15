@@ -1,33 +1,31 @@
 package com.epam.rd.autocode.spring.project.dto.auth;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
-import org.springframework.format.annotation.NumberFormat;
 
 import java.time.LocalDate;
 
 @Data
 public class SignUpDTO {
 
-    @NotBlank
-    @Email
-    private String email;
-
-    @NotBlank
-    @Size(min = 5)
-    private String password;
-
-    @NotBlank
-    @NumberFormat
-    private String phone;
-
-    @NotBlank
+    @NotBlank(message = "{error.name.required}")
+    @Size(min = 2, max = 100, message = "{error.name.size}")
     private String name;
 
-    @Past
+    @NotBlank(message = "{error.email.required}")
+    @Email(message = "{error.email.invalid}")
+    private String email;
+
+    @NotBlank(message = "{error.password.required}")
+    @Size(min = 5, max = 100, message = "{error.password.size}")
+    private String password;
+
+    @NotBlank(message = "{error.phone.required}")
+    @Pattern(regexp = "^[+]?[0-9]{7,15}$", message = "{error.phone.invalid}")
+    private String phone;
+
+    @NotNull(message = "{error.birthdate.required}")
+    @Past(message = "{error.birthdate.past}")
     private LocalDate birthDate;
 
 }

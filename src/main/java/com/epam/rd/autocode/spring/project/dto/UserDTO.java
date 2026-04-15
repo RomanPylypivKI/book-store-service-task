@@ -5,7 +5,6 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.format.annotation.NumberFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -18,28 +17,28 @@ public class UserDTO {
 
     private UUID id;
 
-    @NotBlank
-    @Email
+    @NotBlank(message = "{error.email.required}")
+    @Email(message = "{error.email.invalid}")
     private String email;
 
-    @NotBlank
-    @Size(min = 5)
+    @Size(min = 5, max = 100, message = "{error.password.size}")
     private String password;
 
-    @NotBlank
-    @NumberFormat
+    @NotBlank(message = "{error.phone.required}")
+    @Pattern(regexp = "^[+]?[0-9]{7,15}$", message = "{error.phone.invalid}")
     private String phone;
 
-    @NotBlank
+    @NotBlank(message = "{error.name.required}")
+    @Size(min = 2, max = 100, message = "{error.name.size}")
     private String name;
 
-    @Past
+    @Past(message = "{error.birthdate.past}")
     private LocalDate birthDate;
 
-    @NumberFormat(style = NumberFormat.Style.CURRENCY)
+    @DecimalMin(value = "0.0", inclusive = true, message = "{error.balance.negative}")
     private BigDecimal balance;
 
-    @NotNull
+    @NotNull(message = "{error.role.required}")
     private Role role;
 
 }

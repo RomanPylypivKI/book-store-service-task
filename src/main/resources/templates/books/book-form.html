@@ -46,7 +46,11 @@
                     </div>
 
                     <div class="col-md-6 form-floating mb-2">
-                        <input type="text" class="form-control" id="genre" th:field="*{genre}" th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid' : ''" th:placeholder="#{book.field.genre}">
+                        <select class="form-select" id="genre" th:field="*{genre}" th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid' : ''">
+                            <option value="" disabled selected th:text="#{book.field.genre.select}">Оберіть жанр</option>
+                            <option th:each="g : ${T(com.epam.rd.autocode.spring.project.model.enums.Genre).values()}"
+                                    th:value="${g}" th:text="#{${'enum.genre.' + g.name()}}"></option>
+                        </select>
                         <label for="genre" class="ms-2" th:text="#{book.field.genre}">Жанр</label>
                         <div class="invalid-feedback" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></div>
                     </div>

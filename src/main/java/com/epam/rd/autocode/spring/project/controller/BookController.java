@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
 import com.epam.rd.autocode.spring.project.dto.filter.BookFilter;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
@@ -41,6 +42,7 @@ public class BookController {
         model.addAttribute("filter", filter);
         model.addAttribute("languages", Language.values());
         model.addAttribute("ageGroups", AgeGroup.values());
+        model.addAttribute("genres", Genre.values());
         return "books/books";
     }
 
@@ -63,7 +65,7 @@ public class BookController {
 
     @PreAuthorize("hasAnyAuthority('book:write', 'book:update')")
     @PostMapping("/save")
-    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult) {
+    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             return "books/book-form";
         }

@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.model;
 
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -24,7 +25,8 @@ public class Book {
     private UUID id;
 
     private String name;
-    private String genre;
+    @Enumerated(EnumType.STRING)
+    private Genre genre;
     @Enumerated(EnumType.STRING)
     @Column(name = "age_group")
     private AgeGroup ageGroup;

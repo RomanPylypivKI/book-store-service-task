@@ -45,7 +45,7 @@
 
                     <div th:unless="${book.imageUrl != null and !book.imageUrl.isEmpty()}" class="text-center p-5">
                         <i class="bi bi-book text-success" style="font-size: 8rem;"></i>
-                        <p class="text-muted mt-2">Зображення відсутнє</p>
+                        <p th:text="#{pictures.notfound}">Зображення відсутнє</p>
                     </div>
                 </div>
             </div>
@@ -64,7 +64,8 @@
                 </div>
 
                 <div class="mb-4">
-                    <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill" th:text="${book.genre}">Жанр</span>
+                    <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill"
+                          th:text="${book.genre != null} ? #{${'enum.genre.' + book.genre.name()}} : ''">Жанр</span>
                 </div>
 
                 <h2 class="text-custom-green fw-bold mb-4">

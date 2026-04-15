@@ -30,19 +30,29 @@ public class SecurityConfig{
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, authException) -> {
-                            response.setStatus(401);
-                            response.setContentType("application/json");
-                            response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"" + authException.getMessage() + "\"}");
+                            String accept = request.getHeader("Accept");
+                            if (accept != null && accept.contains("application/json")) {
+                                response.setStatus(401);
+                                response.setContentType("application/json");
+                                response.getWriter().write("{\"error\": \"Unauthorized\"}");
+                            } else {
+                                response.sendRedirect("/auth/login");
+                            }
                         })
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
-                            response.setStatus(403);
-                            response.setContentType("application/json");
-                            response.getWriter().write("{\"error\": \"Forbidden\", \"message\": \"You don't have enough permission!\"}");
+                            String accept = request.getHeader("Accept");
+                            if (accept != null && accept.contains("application/json")) {
+                                response.setStatus(403);
+                                response.setContentType("application/json");
+                                response.getWriter().write("{\"error\": \"Forbidden\"}");
+                            } else {
+                                response.sendRedirect("/error/403");
+                            }
                         })
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/logo.png" ,"/", "/auth/login", "/auth/signup", "/error", "/css/**" ,"/images/**", "/static/**").permitAll()
+                        .requestMatchers("/logo.png", "/", "/auth/login", "/auth/signup", "/error", "/error/**", "/css/**", "/images/**", "/static/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(baseConfig.authenticationProvider())

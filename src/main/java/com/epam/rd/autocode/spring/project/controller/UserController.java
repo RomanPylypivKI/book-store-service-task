@@ -73,7 +73,12 @@ public class UserController {
 
     @PostMapping("/update/{id}")
     @PreAuthorize("hasAuthority('user:update') or #id == authentication.principal.id")
-    public String updateUser(@PathVariable UUID id, @ModelAttribute("user") UserDTO userDTO) {
+    public String updateUser(@PathVariable UUID id,
+                             @Valid @ModelAttribute("user") UserDTO userDTO,
+                             BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return "users/edit";
+        }
         log.info("Start update user");
         userService.updateById(id, userDTO);
         log.info("Complete update");

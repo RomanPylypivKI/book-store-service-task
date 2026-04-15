@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -45,8 +46,12 @@ public class AuthController {
     @PostMapping("/login")
     public String login(
             @Valid @ModelAttribute("loginDTO") LoginDTO request,
+            BindingResult bindingResult,
             HttpServletResponse response,
-            Model model){
+            Model model) {
+        if (bindingResult.hasErrors()) {
+            return "auth/login";
+        }
         try {
             log.info("User attempted to login.");
             authenticationManager.authenticate(
@@ -79,7 +84,7 @@ public class AuthController {
             BindingResult bindingResult,
             HttpServletResponse response,
             Model model){
-        log.info("User attempted to login.");
+        log.info("User attempted to sign up.");
         if (bindingResult.hasErrors()){
             log.info("User could not register.");
             return "auth/signup";

@@ -51,7 +51,7 @@
 
     <div class="collapse mb-4" id="filterPanel"
          th:classappend="${(filter.name != null and !filter.name.isEmpty()) or
-                           (filter.genre != null and !filter.genre.isEmpty()) or
+                           filter.genre != null or
                            (filter.author != null and !filter.author.isEmpty()) or
                            filter.ageGroup != null or filter.language != null or
                            filter.minPrice != null or filter.maxPrice != null or
@@ -71,8 +71,14 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold" th:text="#{book.field.genre}">Жанр</label>
-                        <input class="form-control form-control-sm" type="text" name="genre"
-                               th:value="${filter.genre}" th:placeholder="#{book.field.genre}">
+                        <select class="form-select form-select-sm" name="genre">
+                            <option value="" th:text="#{filter.genre.all}">Всі жанри</option>
+                            <option th:each="g : ${genres}"
+                                    th:value="${g.name()}"
+                                    th:text="#{'enum.genre.' + ${g.name()}}"
+                                    th:selected="${filter.genre == g}">
+                            </option>
+                        </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold" th:text="#{book.field.author}">Автор</label>
