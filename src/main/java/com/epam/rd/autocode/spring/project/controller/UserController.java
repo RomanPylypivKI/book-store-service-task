@@ -2,8 +2,10 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.UserDTO;
 import com.epam.rd.autocode.spring.project.dto.filter.UserFilter;
+import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.service.UserService;
+import com.epam.rd.autocode.spring.project.service.impl.FileStorageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +21,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @Controller
@@ -29,6 +33,7 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+    private final FileStorageService fileStorageService;
 
     @InitBinder
     public void initBinder(WebDataBinder binder) {
@@ -87,9 +92,19 @@ public class UserController {
     @GetMapping("/edit/{id}")
     public String showEditForm(@PathVariable UUID id, Model model, Authentication authentication) {
         UserDTO userDTO = userService.getById(id);
-        model.addAttribute("user", userDTO);
+
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("user:write"));
+
+        if (!isAdmin) {
+            boolean isSelf = (authentication.getPrincipal() instanceof User u) && u.getId().equals(id);
+            if (!isSelf && userDTO.getRole() != Role.CLIENT) {
+                log.warn("EMPLOYEE attempted to edit non-CLIENT user {}", id);
+                return "redirect:/users?error=forbidden";
+            }
+        }
+
+        model.addAttribute("user", userDTO);
         model.addAttribute("isAdmin", isAdmin);
         return "users/edit";
     }
@@ -99,18 +114,40 @@ public class UserController {
     public String updateUser(@PathVariable UUID id,
                              @Valid @ModelAttribute("user") UserDTO userDTO,
                              BindingResult bindingResult,
+                             @RequestParam(value = "photo", required = false) MultipartFile photo,
                              Authentication authentication,
                              Model model) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("user:write"));
+
         if (bindingResult.hasErrors()) {
-            boolean isAdmin = authentication.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("user:write"));
             model.addAttribute("isAdmin", isAdmin);
             return "users/edit";
         }
+
+        if (!isAdmin) {
+            boolean isSelf = (authentication.getPrincipal() instanceof User u) && u.getId().equals(id);
+            if (!isSelf && userDTO.getRole() != Role.CLIENT) {
+                log.warn("EMPLOYEE attempted to update non-CLIENT user {}", id);
+                return "redirect:/users?error=forbidden";
+            }
+        }
+
+        if (photo != null && !photo.isEmpty()) {
+            try {
+                String photoUrl = fileStorageService.storeFile(photo, "user");
+                userDTO.setPhotoUrl(photoUrl);
+            } catch (IOException e) {
+                log.error("Failed to store user photo", e);
+            }
+        }
+
         log.info("Start update user");
         userService.updateById(id, userDTO);
         log.info("Complete update");
-        return "redirect:/users/me";
+
+        boolean isSelf = (authentication.getPrincipal() instanceof User u) && u.getId().equals(id);
+        return isSelf ? "redirect:/users/me" : "redirect:/users";
     }
 
     @PreAuthorize("hasAuthority('user:write') or hasAuthority('user:update')")

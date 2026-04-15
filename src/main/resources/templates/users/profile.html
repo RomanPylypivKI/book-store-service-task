@@ -20,7 +20,12 @@
         <div class="col-md-6">
             <div class="card shadow-sm border-0 rounded-4 p-4">
                 <div class="text-center mb-4">
-                    <div class="bg-success-subtle d-inline-block rounded-circle p-4 mb-3">
+                    <div th:if="${user.photoUrl != null and !#strings.isEmpty(user.photoUrl)}" class="mb-3">
+                        <img th:src="${user.photoUrl}" class="rounded-circle shadow"
+                             style="width:120px; height:120px; object-fit:cover;" alt="Profile Photo">
+                    </div>
+                    <div th:unless="${user.photoUrl != null and !#strings.isEmpty(user.photoUrl)}"
+                         class="bg-success-subtle d-inline-block rounded-circle p-4 mb-3">
                         <i class="bi bi-person-circle text-custom-green" style="font-size: 4rem;"></i>
                     </div>
                     <h2 class="fw-bold" th:text="${user.name}">Ім'я користувача</h2>

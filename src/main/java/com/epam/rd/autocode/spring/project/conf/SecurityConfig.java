@@ -52,7 +52,7 @@ public class SecurityConfig{
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/logo.png", "/", "/auth/login", "/auth/signup", "/error", "/error/**", "/css/**", "/images/**", "/static/**").permitAll()
+                        .requestMatchers("/logo.png", "/", "/auth/login", "/auth/signup", "/error", "/error/**", "/css/**", "/images/**", "/static/**", "/uploads/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(baseConfig.authenticationProvider())

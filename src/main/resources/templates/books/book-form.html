@@ -28,9 +28,10 @@
                 <h2 class="fw-bold mt-2" th:if="${bookDTO.id != null}" th:text="#{book.edit.header}">Редагувати книгу</h2>
             </div>
 
-            <form th:action="@{/books/save}" th:object="${bookDTO}" method="post">
+            <form th:action="@{/books/save}" th:object="${bookDTO}" method="post" enctype="multipart/form-data">
 
                 <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{imageUrl}" />
 
                 <div class="row g-3">
                     <div class="col-md-6 form-floating mb-2">
@@ -101,6 +102,18 @@
                     <div class="col-12 form-floating mb-4">
                         <textarea class="form-control" id="description" th:field="*{description}" style="height: 120px" th:placeholder="#{book.field.description}"></textarea>
                         <label for="description" class="ms-2" th:text="#{book.field.description}">Опис книги</label>
+                    </div>
+
+                    <!-- Book cover image -->
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-semibold" th:text="#{book.field.image}">Обкладинка книги</label>
+                        <div th:if="${bookDTO.imageUrl != null and !#strings.isEmpty(bookDTO.imageUrl)}" class="mb-2">
+                            <img th:src="${bookDTO.imageUrl}" class="rounded img-thumbnail"
+                                 style="max-height:120px;" alt="Book cover">
+                        </div>
+                        <input type="file" class="form-control" id="imageFile" name="imageFile"
+                               accept="image/png,image/jpeg,image/gif,image/webp">
+                        <small class="text-muted" th:text="#{book.field.image.hint}">Залиште порожнім щоб не змінювати зображення</small>
                     </div>
                 </div>
 

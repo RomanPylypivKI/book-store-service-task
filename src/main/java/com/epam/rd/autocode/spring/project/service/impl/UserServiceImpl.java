@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -77,6 +78,14 @@ public class UserServiceImpl implements UserService {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
 
+        // EMPLOYEE (user:update but not user:write) can only edit CLIENT users
+        if (!authorities.contains("user:write")) {
+            UUID currentUserId = (auth.getPrincipal() instanceof User u) ? u.getId() : null;
+            if (!id.equals(currentUserId) && user.getRole() != Role.CLIENT) {
+                throw new AccessDeniedException("error.employee.client.only");
+            }
+        }
+
         if (authorities.contains("user:write")) {
             if (userDTO.getRole() != null) {
                 log.info("Start set role");
@@ -100,6 +109,11 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
             log.info("Changed");
         }
+
+        if (userDTO.getPhotoUrl() != null && !userDTO.getPhotoUrl().isBlank()) {
+            user.setPhotoUrl(userDTO.getPhotoUrl());
+        }
+
         return mapper.mapToDTO(userRepository.save(user));
     }
 

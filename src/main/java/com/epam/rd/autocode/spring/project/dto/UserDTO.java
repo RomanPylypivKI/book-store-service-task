@@ -41,4 +41,6 @@ public class UserDTO {
     @NotNull(message = "{error.role.required}")
     private Role role;
 
+    private String photoUrl;
+
 }

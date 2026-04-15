@@ -6,6 +6,7 @@ import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
+import com.epam.rd.autocode.spring.project.service.impl.FileStorageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @Controller
@@ -28,6 +31,7 @@ import java.util.UUID;
 public class BookController {
 
     private final BookService bookService;
+    private final FileStorageService fileStorageService;
 
     @PreAuthorize("hasAuthority('book:read')")
     @GetMapping
@@ -65,10 +69,23 @@ public class BookController {
 
     @PreAuthorize("hasAnyAuthority('book:write', 'book:update')")
     @PostMapping("/save")
-    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO, BindingResult bindingResult, Model model) {
+    public String saveBook(@Valid @ModelAttribute("bookDTO") BookDTO bookDTO,
+                           BindingResult bindingResult,
+                           @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                           Model model) {
         if (bindingResult.hasErrors()) {
             return "books/book-form";
         }
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String imageUrl = fileStorageService.storeFile(imageFile, "book");
+                bookDTO.setImageUrl(imageUrl);
+            } catch (IOException e) {
+                log.error("Failed to store book image", e);
+            }
+        }
+
         if (bookDTO.getId() == null) {
             bookService.addBook(bookDTO);
             log.info("Created a new book");

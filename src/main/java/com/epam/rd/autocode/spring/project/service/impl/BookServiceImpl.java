@@ -60,6 +60,7 @@ public class BookServiceImpl implements BookService {
         existingBook.setCharacteristics(book.getCharacteristics());
         existingBook.setDescription(book.getDescription());
         existingBook.setLanguage(book.getLanguage());
+        existingBook.setImageUrl(book.getImageUrl());
 
         return mapper.mapToDTO(bookRepository.save(existingBook));
     }

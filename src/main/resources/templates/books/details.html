@@ -57,7 +57,7 @@
                         <p class="fs-4 text-muted mb-4" th:text="${book.author}">Автор книги</p>
                     </div>
                     <div sec:authorize="hasAuthority('book:write')">
-                        <a th:href="@{/books/edit/{id}(id=${book.id})}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                        <a th:href="@{/books/edit(id=${book.id})}" class="btn btn-outline-secondary btn-sm rounded-pill">
                             <i class="bi bi-pencil me-1"></i>
                         </a>
                     </div>
@@ -74,26 +74,26 @@
 
                 <div class="row g-3 mb-5">
                     <div class="col-6 col-sm-4">
-                        <div class="info-label">Мова</div>
+                        <div class="info-label" th:text="#{book.language}">Мова</div>
                         <div class="info-value" th:text="${book.language}">Українська</div>
                     </div>
                     <div class="col-6 col-sm-4">
-                        <div class="info-label">Сторінок</div>
+                        <div class="info-label" th:text="#{book.pages}">Сторінок</div>
                         <div class="info-value" th:text="${book.pages}">0</div>
                     </div>
                     <div class="col-6 col-sm-4">
-                        <div class="info-label">Вік</div>
+                        <div class="info-label" th:text="#{book.ageGroup}">Вік</div>
                         <div class="info-value" th:text="${book.ageGroup}">16+</div>
                     </div>
                     <div class="col-12 mt-3" th:if="${book.characteristics != null}">
-                        <div class="info-label">Характеристики</div>
+                        <div class="info-label" th:text="#{book.characteristics}">Характеристики</div>
                         <div class="info-value small" th:text="${book.characteristics}">...</div>
                     </div>
                 </div>
 
                 <div class="mb-5">
                     <h5 class="fw-bold border-bottom pb-2 mb-3">Опис</h5>
-                    <p class="text-secondary lh-lg" th:text="${book.description ?: 'Опис для цієї книги поки що відсутній.'}">
+                    <p class="text-secondary lh-lg" th:text="${book.description ?: '...'}">
                         Детальний опис книги буде тут...
                     </p>
                 </div>

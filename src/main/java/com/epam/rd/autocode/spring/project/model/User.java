@@ -35,6 +35,9 @@ public class User implements UserDetails {
     @Column(name = "role", length = 20)
     private Role role;
 
+    @Column(name = "photo_url")
+    private String photoUrl;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return role.getAuthorities();
