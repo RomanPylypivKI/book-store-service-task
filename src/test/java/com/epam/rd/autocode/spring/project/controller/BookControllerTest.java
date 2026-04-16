@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
@@ -53,7 +54,7 @@ public class BookControllerTest {
         sampleBook.setId(UUID.randomUUID());
         sampleBook.setName("Test Book");
         sampleBook.setAuthor("Test Author");
-        sampleBook.setGenre("Test Genre");
+        sampleBook.setGenre(Genre.FANTASY);
         sampleBook.setPrice(new BigDecimal("10.00"));
         sampleBook.setPages(100);
         sampleBook.setPublicationDate(LocalDate.now().minusDays(1));
@@ -106,7 +107,7 @@ public class BookControllerTest {
                         .with(csrf())
                         .param("name", sampleBook.getName())
                         .param("author", sampleBook.getAuthor())
-                        .param("genre", sampleBook.getGenre())
+                        .param("genre", sampleBook.getGenre().name())
                         .param("price", sampleBook.getPrice().toString())
                         .param("pages", String.valueOf(sampleBook.getPages()))
                         .param("publicationDate", sampleBook.getPublicationDate().toString())

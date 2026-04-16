@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
-@Service
+@Service("orderService")
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
@@ -98,10 +98,6 @@ public class OrderServiceImpl implements OrderService {
         return mapper.mapToDTO(orderRepository.save(order));
     }
 
-    /**
-     * Cancel order by ADMIN or EMPLOYEE — blocked only for CANCELLED or COMPLETED.
-     * Refunds balance for PAID or SHIPPED orders.
-     */
     @Override
     @Transactional
     public void cancelOrder(UUID id) {
@@ -115,9 +111,6 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.save(order);
     }
 
-    /**
-     * Cancel order by CLIENT — blocked for SHIPPED, COMPLETED or already CANCELLED.
-     */
     @Override
     @Transactional
     public void cancelOrderAsClient(UUID id) {
@@ -133,9 +126,6 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.save(order);
     }
 
-    /**
-     * Update order status by ADMIN or EMPLOYEE — blocked for CANCELLED orders.
-     */
     @Override
     @Transactional
     public void updateOrderStatus(UUID id, OrderStatus newStatus) {

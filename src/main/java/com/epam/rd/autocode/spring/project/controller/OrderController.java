@@ -114,11 +114,8 @@ public class OrderController {
         return "orders/details";
     }
 
-    /**
-     * Cancel by CLIENT — blocked when SHIPPED.
-     */
     @PostMapping("/cancel/{id}")
-    @PreAuthorize("@orderService.isOrderOwner(#id, principal.id)")
+    @PreAuthorize("@orderService.isOrderOwner(#id, authentication.principal.id)")
     public String cancelOrderAsClient(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
         try {
             orderService.cancelOrderAsClient(id);
@@ -129,9 +126,6 @@ public class OrderController {
         return "redirect:/orders/" + id;
     }
 
-    /**
-     * Cancel by ADMIN or EMPLOYEE — blocked only for CANCELLED/COMPLETED.
-     */
     @PostMapping("/cancelManage/{id}")
     @PreAuthorize("hasAnyAuthority('user:write', 'user:update')")
     public String cancelOrderAsManager(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
@@ -144,9 +138,6 @@ public class OrderController {
         return "redirect:/orders/" + id;
     }
 
-    /**
-     * Update status by ADMIN or EMPLOYEE — blocked for CANCELLED orders.
-     */
     @PostMapping("/updateStatus/{id}")
     @PreAuthorize("hasAnyAuthority('user:write', 'user:update')")
     public String updateOrderStatus(@PathVariable UUID id,
