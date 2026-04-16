@@ -22,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -44,21 +45,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO getById(UUID id) {
-        log.info("Get user: " + id);
+        log.info("Get user by id: {}", id);
         return mapper.mapToDTO(userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("error.user.notfound")));
     }
 
     @Override
     public UserDTO getByEmail(String email) {
-        log.info("Get user: " + email);
+        log.info("Get user by email: {}", email);
         return mapper.mapToDTO(userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("error.user.notfound")));
     }
 
     @Override
     public Page<UserDTO> getByName(String name, Pageable pageable) {
-        log.info("Get users: " + name);
+        log.info("Get users: {}", name);
         return userRepository.findByName(name, pageable).map(mapper::mapToDTO);
     }
 
@@ -77,8 +78,6 @@ public class UserServiceImpl implements UserService {
         Set<String> authorities = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
-
-        // EMPLOYEE (user:update but not user:write) can only edit CLIENT users
         if (!authorities.contains("user:write")) {
             UUID currentUserId = (auth.getPrincipal() instanceof User u) ? u.getId() : null;
             if (!id.equals(currentUserId) && user.getRole() != Role.CLIENT) {
@@ -133,6 +132,7 @@ public class UserServiceImpl implements UserService {
             throw new AlreadyExistException("error.email.taken");
         }
         userDTO.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+        userDTO.setBalance(BigDecimal.ZERO);
         return mapper.mapToDTO(userRepository.save(mapper.mapToEntity(userDTO)));
     }
 }

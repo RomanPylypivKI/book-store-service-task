@@ -76,7 +76,6 @@ public class UserController {
                 .anyMatch(a -> a.equals("user:delete"));
 
         if (!canDeleteAll) {
-            // EMPLOYEE can only deactivate CLIENT users
             UserDTO targetUser = userService.getById(id);
             if (targetUser.getRole() != Role.CLIENT) {
                 log.warn("EMPLOYEE attempted to delete non-CLIENT user");
@@ -170,7 +169,6 @@ public class UserController {
                 .anyMatch(a -> a.getAuthority().equals("user:write"));
         model.addAttribute("isAdmin", isAdmin);
 
-        // EMPLOYEE can only create CLIENT users
         if (!isAdmin) {
             userDTO.setRole(Role.CLIENT);
         }
