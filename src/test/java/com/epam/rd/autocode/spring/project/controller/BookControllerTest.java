@@ -5,6 +5,8 @@ import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
+import com.epam.rd.autocode.spring.project.service.UserService;
+import com.epam.rd.autocode.spring.project.service.impl.FileStorageService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
 import com.epam.rd.autocode.spring.project.service.security.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,10 +43,16 @@ public class BookControllerTest {
     private BookService bookService;
 
     @MockBean
+    private FileStorageService fileStorageService;
+
+    @MockBean
     private JwtService jwtService;
 
     @MockBean
     private RefreshTokenService refreshTokenService;
+
+    @MockBean
+    private UserService userService;
 
     private BookDTO sampleBook;
 
@@ -67,8 +75,7 @@ public class BookControllerTest {
     public void testGetBooks() throws Exception {
         Page<BookDTO> page = new PageImpl<>(Collections.singletonList(sampleBook));
 
-        when(bookService.getAllBooks(any(Pageable.class))).thenReturn(page);
-        when(bookService.getBookByName(any(), any(Pageable.class))).thenReturn(page);
+        when(bookService.getFilteredBooks(any(), any(Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/books"))
                 .andExpect(status().isOk())
@@ -124,6 +131,37 @@ public class BookControllerTest {
         String title = "TestBook";
 
         mockMvc.perform(post("/books/delete/" + title).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/books"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "book:write")
+    public void testShowAddForm() throws Exception {
+        mockMvc.perform(get("/books/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("books/book-form"))
+                .andExpect(model().attributeExists("bookDTO"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "book:update")
+    public void testSaveExistingBook_Success() throws Exception {
+        UUID id = sampleBook.getId();
+        when(bookService.updateBookById(eq(id), any())).thenReturn(sampleBook);
+
+        mockMvc.perform(post("/books/save")
+                        .with(csrf())
+                        .param("id", id.toString())
+                        .param("name", sampleBook.getName())
+                        .param("author", sampleBook.getAuthor())
+                        .param("genre", sampleBook.getGenre().name())
+                        .param("price", sampleBook.getPrice().toString())
+                        .param("pages", String.valueOf(sampleBook.getPages()))
+                        .param("publicationDate", sampleBook.getPublicationDate().toString())
+                        .param("language", sampleBook.getLanguage().name())
+                        .param("ageGroup", sampleBook.getAgeGroup().name())
+                )
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"));
     }

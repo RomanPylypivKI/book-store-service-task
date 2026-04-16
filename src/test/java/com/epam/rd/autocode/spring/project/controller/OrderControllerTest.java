@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import com.epam.rd.autocode.spring.project.service.OrderService;
+import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
 import com.epam.rd.autocode.spring.project.service.security.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,12 +39,14 @@ public class OrderControllerTest {
     @MockBean
     private OrderService orderService;
 
-    // Моки для фільтрів безпеки
     @MockBean
     private JwtService jwtService;
 
     @MockBean
     private RefreshTokenService refreshTokenService;
+
+    @MockBean
+    private UserService userService;
 
     private OrderDTO sampleOrder;
     private final UUID testOrderId = UUID.randomUUID();
@@ -104,31 +107,6 @@ public class OrderControllerTest {
     }
 
     @Test
-    @WithMockUser(authorities = "user:write") // Згідно з вашим @PreAuthorize
-    public void testCancelOrder_Success() throws Exception {
-        mockMvc.perform(post("/orders/cancel/" + testOrderId)
-                        .with(csrf()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/orders"))
-                .andExpect(flash().attribute("message", "Замовлення успішно скасовано."));
-
-        Mockito.verify(orderService).cancelOrder(testOrderId);
-    }
-
-    @Test
-    @WithMockUser(authorities = "user:write")
-    public void testCancelOrder_ThrowsIllegalStateException() throws Exception {
-        doThrow(new IllegalStateException("Вже неможливо"))
-                .when(orderService).cancelOrder(testOrderId);
-
-        mockMvc.perform(post("/orders/cancel/" + testOrderId)
-                        .with(csrf()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/orders"))
-                .andExpect(flash().attribute("error", "Це замовлення вже неможливо скасувати."));
-    }
-
-    @Test
     @WithMockUser(username = "testUser", authorities = "order:write")
     public void testCheckout_Success() throws Exception {
         mockMvc.perform(post("/orders/cart/checkout")
@@ -152,5 +130,102 @@ public class OrderControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/orders/cart"))
                 .andExpect(flash().attribute("errorMessage", errorMessage));
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = "order:read")
+    public void testGetOrders() throws Exception {
+        Page<OrderDTO> page = new PageImpl<>(Collections.singletonList(sampleOrder));
+        when(orderService.getFilteredOrders(any(), any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/orders"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("orders/orders"))
+                .andExpect(model().attributeExists("orderPage"));
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = "order:delete")
+    public void testDeleteOrder() throws Exception {
+        mockMvc.perform(post("/orders/delete/" + testOrderId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders"));
+
+        Mockito.verify(orderService).deleteOrder(testOrderId);
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = "order:write")
+    public void testDecreaseQuantity() throws Exception {
+        mockMvc.perform(post("/orders/cart/decrease")
+                        .with(csrf())
+                        .param("bookId", testBookId.toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/cart"));
+
+        Mockito.verify(orderService).decreaseBookQuantity(testUsername, testBookId);
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = "order:write")
+    public void testIncreaseQuantity() throws Exception {
+        mockMvc.perform(post("/orders/cart/increase")
+                        .with(csrf())
+                        .param("bookId", testBookId.toString()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/cart"));
+
+        Mockito.verify(orderService).addBookToCart(testUsername, testBookId);
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = {"user:write", "user:update"})
+    public void testCancelOrderAsManager_Success() throws Exception {
+        mockMvc.perform(post("/orders/cancelManage/" + testOrderId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/" + testOrderId));
+
+        Mockito.verify(orderService).cancelOrder(testOrderId);
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = {"user:write", "user:update"})
+    public void testCancelOrderAsManager_ThrowsIllegalStateException() throws Exception {
+        doThrow(new IllegalStateException("Неможливо скасувати"))
+                .when(orderService).cancelOrder(testOrderId);
+
+        mockMvc.perform(post("/orders/cancelManage/" + testOrderId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/" + testOrderId))
+                .andExpect(flash().attribute("error", "Неможливо скасувати"));
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = {"user:write", "user:update"})
+    public void testUpdateOrderStatus_Success() throws Exception {
+        mockMvc.perform(post("/orders/updateStatus/" + testOrderId)
+                        .with(csrf())
+                        .param("status", OrderStatus.SHIPPED.name()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/" + testOrderId));
+
+        Mockito.verify(orderService).updateOrderStatus(testOrderId, OrderStatus.SHIPPED);
+    }
+
+    @Test
+    @WithMockUser(username = "testUser", authorities = {"user:write", "user:update"})
+    public void testUpdateOrderStatus_ThrowsIllegalStateException() throws Exception {
+        doThrow(new IllegalStateException("Статус не може бути оновлений"))
+                .when(orderService).updateOrderStatus(eq(testOrderId), any(OrderStatus.class));
+
+        mockMvc.perform(post("/orders/updateStatus/" + testOrderId)
+                        .with(csrf())
+                        .param("status", OrderStatus.SHIPPED.name()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/orders/" + testOrderId))
+                .andExpect(flash().attribute("error", "Статус не може бути оновлений"));
     }
 }

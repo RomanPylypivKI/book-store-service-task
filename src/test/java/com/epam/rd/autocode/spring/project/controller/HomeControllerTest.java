@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.controller;
 
+import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
 import com.epam.rd.autocode.spring.project.service.security.RefreshTokenService;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,9 @@ public class HomeControllerTest {
 
     @MockBean
     private RefreshTokenService refreshTokenService;
+
+    @MockBean
+    private UserService userService;
 
     @Test
     public void testIndexPage() throws Exception {

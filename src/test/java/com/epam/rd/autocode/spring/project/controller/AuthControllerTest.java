@@ -6,6 +6,7 @@ import com.epam.rd.autocode.spring.project.model.RefreshToken;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
 import com.epam.rd.autocode.spring.project.service.security.RefreshTokenService;
 import jakarta.servlet.http.Cookie;
@@ -52,6 +53,9 @@ public class AuthControllerTest {
 
     @MockBean
     private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private UserService userService;
 
     private User testUser;
     private RefreshToken testRefreshToken;
@@ -118,5 +122,40 @@ public class AuthControllerTest {
                 .andExpect(cookie().maxAge("refresh_jwt", 0));
 
         Mockito.verify(refreshTokenService).deleteByToken("dummy-refresh-token");
+    }
+
+    @Test
+    public void testRegister_Success() throws Exception {
+        when(userRepository.findByEmail("newuser@example.com")).thenReturn(java.util.Optional.empty());
+        when(passwordEncoder.encode(any())).thenReturn("encodedPassword");
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+
+        mockMvc.perform(post("/auth/signup")
+                        .with(csrf())
+                        .param("email", "newuser@example.com")
+                        .param("password", "password123")
+                        .param("name", "New User")
+                        .param("phone", "+380991234567")
+                        .param("birthDate", "1990-01-01")
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    public void testRegister_EmailAlreadyTaken() throws Exception {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(java.util.Optional.of(testUser));
+
+        mockMvc.perform(post("/auth/signup")
+                        .with(csrf())
+                        .param("email", "test@example.com")
+                        .param("password", "password123")
+                        .param("name", "Test User")
+                        .param("phone", "+380991234567")
+                        .param("birthDate", "1990-01-01")
+                )
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/signup"))
+                .andExpect(model().attributeExists("error"));
     }
 }

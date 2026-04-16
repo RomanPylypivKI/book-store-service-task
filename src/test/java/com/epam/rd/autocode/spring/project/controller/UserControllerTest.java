@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.UserDTO;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.service.UserService;
+import com.epam.rd.autocode.spring.project.service.impl.FileStorageService;
 import com.epam.rd.autocode.spring.project.service.security.JwtService;
 import com.epam.rd.autocode.spring.project.service.security.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,9 @@ public class UserControllerTest {
     private UserService userService;
 
     @MockBean
+    private FileStorageService fileStorageService;
+
+    @MockBean
     private JwtService jwtService;
 
     @MockBean
@@ -63,7 +67,7 @@ public class UserControllerTest {
     @WithMockUser(authorities = "user:read")
     public void testGetAllUsers() throws Exception {
         Page<UserDTO> page = new PageImpl<>(Collections.singletonList(sampleUser));
-        when(userService.getAllUsers(any(Pageable.class))).thenReturn(page);
+        when(userService.getFilteredUsers(any(), any(Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/users"))
                 .andExpect(status().isOk())
@@ -120,6 +124,7 @@ public class UserControllerTest {
     @Test
     @WithMockUser(authorities = "user:update")
     public void testShowEditForm() throws Exception {
+        sampleUser.setRole(Role.CLIENT);
         when(userService.getById(testUserId)).thenReturn(sampleUser);
 
         mockMvc.perform(get("/users/edit/" + testUserId))
@@ -131,12 +136,39 @@ public class UserControllerTest {
     @Test
     @WithMockUser(username = "test@example.com", authorities = "user:update")
     public void testUpdateUser() throws Exception {
+        sampleUser.setRole(Role.CLIENT);
+        when(userService.getById(testUserId)).thenReturn(sampleUser);
         mockMvc.perform(post("/users/update/" + testUserId)
                         .with(csrf())
                         .flashAttr("user", sampleUser))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/users/me"));
+                .andExpect(redirectedUrl("/users"));
 
         Mockito.verify(userService).updateById(eq(testUserId), any(UserDTO.class));
+    }
+
+    @Test
+    @WithMockUser(authorities = "user:delete")
+    public void testDeleteUser_WithDeleteAuthority() throws Exception {
+        mockMvc.perform(post("/users/delete/" + testUserId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/users"));
+
+        Mockito.verify(userService).deleteById(testUserId);
+    }
+
+    @Test
+    @WithMockUser(authorities = "user:update")
+    public void testDeleteUser_EmployeeDeletesNonClient() throws Exception {
+        sampleUser.setRole(Role.ADMIN);
+        when(userService.getById(testUserId)).thenReturn(sampleUser);
+
+        mockMvc.perform(post("/users/delete/" + testUserId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/users?deleteError=*"));
+
+        Mockito.verify(userService, Mockito.never()).deleteById(testUserId);
     }
 }
